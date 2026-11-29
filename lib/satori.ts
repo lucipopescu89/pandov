@@ -1,4 +1,5 @@
 import type { Material, Pendant } from "@/lib/second-wind"
+import type { PendantPhoto } from "@/components/pendant-gallery"
 
 /*
  * Satori, the second collection on /body to be finished (2026-11-10, the
@@ -18,14 +19,21 @@ import type { Material, Pendant } from "@/lib/second-wind"
  * also the page's slug, the model's and the pictures' names, so all of them
  * follow the export: Satori1.obj is satori-1 everywhere.
  *
- * For now a page has the model alone: no photographs, so the gallery opens on
- * the model and its "3D" mark is the only one. The author will retouch the
- * photographs and they go into `photos`, as Second Wind's do, with no other
- * change. The renders on /body/satori and the cut-outs here
- * (`satori-<n>-pendant.avif`, and its -thumb) are frames of the same model
- * drawn by the site's own viewer in gold plating, saved in
- * D:\PANDOV\2_BODY\2_SATORI\WEB RENDERS, until the author's own pictures and
- * the collection's SVG presentation replace them.
+ * The pictures (2026-11-25, the author's asking): three renders of each
+ * pendant in gold, made by the author in 3ds Max, D:\PANDOV\2_BODY\2_SATORI\
+ * Satori<n>_<k>.png, 1800 × 1800 on the pages' own #202020 with a ground of
+ * stone or sand under the piece. Each is cut to the gallery's 30:41 about its
+ * middle (1317 × 1800: the pieces all stand within the middle 1317) and
+ * encoded as Second Wind's photographs are, into
+ * public/images/body/satori-<n>/satori-<n>-<k>[-phone|-thumb].avif: at its
+ * own 1317 wide for a computer (not raised to Second Wind's 1440), 1080 for a
+ * phone, 176 for the thumbnail, AVIF q90 (all under 260KB). They are renders,
+ * not photographs, until the pieces are cast and photographed.
+ *
+ * The cut-outs here (`satori-<n>-pendant.avif`, and its -thumb, the gallery's
+ * 3D mark) and the renders on /body/satori are frames of the same model drawn
+ * by the site's own viewer in gold plating, saved in
+ * D:\PANDOV\2_BODY\2_SATORI\WEB RENDERS.
  *
  * Still the author's to give: each pendant's name, its statement and its line
  * (the pages show none until then).
@@ -84,6 +92,15 @@ function pricesFor(mm3: number): Material[][] {
     ],
   ]
 }
+/** A pendant's three renders, in the author's order: `[render number, alt text]`. */
+const photos = (slug: string, list: [string, string][]): PendantPhoto[] =>
+  list.map(([k, alt]) => ({
+    src: `/images/body/${slug}/${slug}-${k}.avif`,
+    phone: `/images/body/${slug}/${slug}-${k}-phone.avif`,
+    thumb: `/images/body/${slug}/${slug}-${k}-thumb.avif`,
+    alt,
+  }))
+
 export const SATORI: Record<string, Pendant> = {
   "satori-1": {
     name: "Satori I",
@@ -92,7 +109,11 @@ export const SATORI: Record<string, Pendant> = {
     height: "23 mm",
     model: "/models/satori-1.glb",
     cutout: "/images/body/satori-1-pendant.avif",
-    photos: [],
+    photos: photos("satori-1", [
+      ["1", "A render of Satori I in gold, standing on dark stone, seen from the front"],
+      ["2", "A render of Satori I in gold on dark stone, turned to its side"],
+      ["3", "A render of Satori I in gold on dark stone, turned a little"],
+    ]),
     materials: pricesFor(200.7), // mm³
   },
   "satori-2": {
@@ -102,7 +123,11 @@ export const SATORI: Record<string, Pendant> = {
     height: "24 mm",
     model: "/models/satori-2.glb",
     cutout: "/images/body/satori-2-pendant.avif",
-    photos: [],
+    photos: photos("satori-2", [
+      ["1", "A render of Satori II in gold, standing on dark sand, seen from the front"],
+      ["2", "A render of Satori II in gold on dark sand, turned to its side"],
+      ["3", "A render of Satori II in gold on dark sand, turned a little"],
+    ]),
     materials: pricesFor(273.0), // mm³ (337.2 before the author redrew it symmetric, 2026-11-11)
   },
   "satori-3": {
@@ -112,7 +137,11 @@ export const SATORI: Record<string, Pendant> = {
     height: "56 mm",
     model: "/models/satori-3.glb",
     cutout: "/images/body/satori-3-pendant.avif",
-    photos: [],
+    photos: photos("satori-3", [
+      ["1", "A render of Satori III in gold, standing on dark veined stone, seen from the front"],
+      ["2", "A render of Satori III in gold on dark veined stone, turned to its side"],
+      ["3", "A render of Satori III in gold on dark veined stone, turned a little"],
+    ]),
     materials: pricesFor(1039.9), // mm³ (1114 before the author reworked the nape, 2026-11-10)
   },
   "satori-4": {
@@ -122,10 +151,15 @@ export const SATORI: Record<string, Pendant> = {
     height: "48 mm",
     model: "/models/satori-4.glb",
     cutout: "/images/body/satori-4-pendant.avif",
-    photos: [],
+    photos: photos("satori-4", [
+      ["1", "A render of Satori IV in gold, standing on grey stone, seen from the front"],
+      ["2", "A render of Satori IV in gold on grey stone, turned to its side"],
+      ["3", "A render of Satori IV in gold on grey stone, turned a little"],
+    ]),
     materials: pricesFor(2151.4), // mm³
   },
 }
 
 /** The renders /body/satori shows, one under the next, until the SVG presentation. */
 export const SATORI_RENDER = (slug: string) => `/images/body/satori/${slug}.avif`
+

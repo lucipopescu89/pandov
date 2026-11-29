@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { SpaceViewer } from "@/components/space-viewer"
+import { PhotoLightbox } from "@/components/photo-lightbox"
 import { useFinish } from "@/components/space-order"
 import type { PendantPhoto } from "@/components/pendant-gallery"
 import type { SpaceFinish } from "@/lib/space"
@@ -21,6 +22,12 @@ import { JULIUS_MIN, TRACK } from "@/lib/type"
  *
  * Its own: a lamp is to be seen lit, so on the model a switch turns its light
  * on and off.
+ *
+ * Since 2026-11-25 (the author's asking, for every product page) it also has
+ * the pendants' two chevrons at the frame's sides and their swipe on a phone,
+ * and a click on a photograph opens it large, as wide as the screen
+ * (`photo-lightbox.tsx`), as on a pendant's page;
+ * until then that click moved the frame on to the next photograph.
  */
 
 const PHONE_MEDIA = "(max-width: 640px)"
@@ -35,6 +42,18 @@ const DIM = 0.45
 const EDGE = "#8E8982"
 const TEXT = "#8E8982"
 const GOLD = "#C6A36B"
+/** The chevrons, as on a pendant's page (`pendant-gallery.tsx`). */
+const ARROW_INK = "#E9E4DC"
+const ARROW_DIM = 0.7
+const SWIPE_PX = 40
+
+function Chevron({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
+      <path d={dir < 0 ? "M7 1L1 7L7 13" : "M1 1L7 7L1 13"} stroke="currentColor" strokeWidth="1" strokeLinecap="square" />
+    </svg>
+  )
+}
 
 export function SpaceGallery({
   name,
@@ -81,6 +100,22 @@ export function SpaceGallery({
     if (wantedRef.current === i) arrive(i)
   }
 
+  // The chevrons and the swipe: along the thumbnails, the model last, round.
+  const ITEMS = MODEL + 1
+  const toward = (d: number) => (wantedRef.current + d + ITEMS) % ITEMS
+  const step = (d: number) => ask(toward(d))
+  const down = useRef<{ x: number; y: number } | null>(null)
+  const swiped = useRef(false)
+
+  // The photograph opened at full height, or null.
+  const [large, setLarge] = useState<number | null>(null)
+  // The height clicked in the frame, top 0 to foot 1: the large view opens there.
+  const [focusY, setFocusY] = useState(0.5)
+  const openLarge = (i: number) => {
+    setLarge(i)
+    ask(i)
+  }
+
   // A finish chosen turns the frame to the model, as a metal chosen does on a
   // pendant's page. Only the count is watched (see PendantGallery).
   useEffect(() => {
@@ -116,7 +151,28 @@ export function SpaceGallery({
         </button>
       </div>
 
-      <div className="sg-stage">
+      <div
+        className="sg-stage"
+        onPointerDown={(e) => {
+          // Over a photograph only: over the model a drag turns the lamp.
+          if (shown === MODEL || e.pointerType === "mouse") return
+          down.current = { x: e.clientX, y: e.clientY }
+          swiped.current = false
+        }}
+        onPointerUp={(e) => {
+          const from = down.current
+          down.current = null
+          if (!from) return
+          const dx = e.clientX - from.x
+          const dy = e.clientY - from.y
+          if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return
+          swiped.current = true
+          step(dx < 0 ? 1 : -1)
+        }}
+        onPointerCancel={() => {
+          down.current = null
+        }}
+      >
         {photos.map((photo, i) =>
           fetched.has(i) ? (
             <picture
@@ -138,8 +194,17 @@ export function SpaceGallery({
                 decoding="async"
                 fetchPriority={i === 0 ? "high" : "low"}
                 onLoad={() => onLoad(i)}
-                onClick={() => ask(after(i))}
-                style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", cursor: "pointer" }}
+                onClick={(e) => {
+                  if (swiped.current) {
+                    swiped.current = false
+                    return
+                  }
+                  const r = e.currentTarget.getBoundingClientRect()
+                  setFocusY(r.height ? (e.clientY - r.top) / r.height : 0.5)
+                  openLarge(i)
+                }}
+                draggable={false}
+                style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }}
               />
             </picture>
           ) : null,
@@ -162,11 +227,43 @@ export function SpaceGallery({
             </button>
           </>
         )}
+        {MODEL > 0 && (
+          <>
+            <button
+              type="button"
+              className="sg-arrow sg-arrow-prev"
+              aria-label="Previous picture"
+              onClick={() => step(-1)}
+              onPointerEnter={() => request(toward(-1))}
+            >
+              <Chevron dir={-1} />
+            </button>
+            <button
+              type="button"
+              className="sg-arrow sg-arrow-next"
+              aria-label="Next picture"
+              onClick={() => step(1)}
+              onPointerEnter={() => request(toward(1))}
+            >
+              <Chevron dir={1} />
+            </button>
+          </>
+        )}
       </div>
+
+      <PhotoLightbox name={name} photos={photos} open={large} focus={focusY} onOpen={openLarge} onClose={() => setLarge(null)} />
 
       <style>{`
         .sg { display: flex; flex-direction: column-reverse; }
-        .sg-stage { position: relative; width: min(100%, 560px); margin: 0 auto; aspect-ratio: ${FRAME}; overflow: hidden; }
+        .sg-stage { position: relative; width: min(100%, 560px); margin: 0 auto; aspect-ratio: ${FRAME}; overflow: hidden; touch-action: pan-y; }
+        .sg-arrow { position: absolute; top: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
+          width: 44px; height: 64px; margin-top: -32px; padding: 0; border: 0; background: none; cursor: pointer;
+          color: ${ARROW_INK}; opacity: ${ARROW_DIM}; transition: opacity 300ms ease; -webkit-tap-highlight-color: transparent;
+          filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55)); }
+        .sg-arrow-prev { left: 0; }
+        .sg-arrow-next { right: 0; }
+        @media (hover: hover) { .sg-arrow:hover { opacity: 1; } }
+        .sg-arrow:focus-visible { outline: 1px solid rgba(198, 155, 92, 0.5); outline-offset: -8px; }
         .sg-thumbs { display: flex; justify-content: center; gap: 10px; margin-top: 12px; padding: 0 16px; }
         /* Shrinking where the row would not fit: eight thumbnails at 44px are wider than a 375px phone. */
         .sg-thumb { position: relative; flex: 0 1 44px; min-width: 0; aspect-ratio: 64 / 86; padding: 0; border: 0; background: none; cursor: pointer;
