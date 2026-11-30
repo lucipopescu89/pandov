@@ -1,11 +1,12 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MIND_INTRO, introText } from "@/components/collection-intro"
+import { MIND_INTRO, MIND_LINE, introText } from "@/components/collection-intro"
 import { CollectionName, CollectionPage, Heart, SPACE } from "@/components/collection-page"
 
 export const metadata = {
   title: "Mind — PANDOV",
-  description: introText(MIND_INTRO),
+  // The statement leads the description still, though the page no longer shows it (2026-11-30).
+  description: introText([[MIND_LINE], ...MIND_INTRO]),
 }
 
 /** Mind, in the Body page's composition (`CollectionPage`, 2026-10-28), on Body's #202020 since 2026-11-21 (the author's asking). */

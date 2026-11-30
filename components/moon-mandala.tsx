@@ -40,11 +40,30 @@ import { still } from "@/lib/still"
    past the line the drop was sent at, and plays
    again on the way down.
 
+   5. The bow, by the hand (2026-11-30, the author's asking: the bow and the
+      strike back, on a click, on a computer and a phone alike, to see how
+      the iPhone 8 bears it). A press on the mandala inks it at once from the
+      centre if it is not black already (quicker than the drop's ink,
+      `INK_PRESS_S`), and while the press is held the bow is drawn, every
+      shape drawn in toward the centre and shrinking, the centre first
+      (`HOLD_DRAW_S` for a full draw); letting go looses it: every shape flies
+      straight out along its radius, streaking, a volley of arrows, and the
+      mandala gathers itself again in its colours, from the centre out. A
+      short click (or a tap) plays it all by itself (`DRAW_MIN_S`), and so
+      does a press let go before the bow is a third drawn (`LOOSE_MIN`). The
+      scroll is never touched. On a touch screen the press only counts once
+      the finger has stayed `TOUCH_WAIT_MS` without the page starting to
+      scroll, so a swipe that begins on the mandala scrolls and inks nothing;
+      if the page starts to scroll during a hold, the bow gives back. The
+      pointer is a hand over the mandala on a computer. These figures, the
+      strike's and the return's, are the old sequence's (below), unchanged.
+
    Left out, and kept whole in `D:\PANDOV\Claude outputs\
    moon-mandala.inainte-2026-11-23.tsx`: the slowed scroll and the page's
    following the drop, the phone's page cut off at the moon, the bow drawn
-   by the reader's scrolling, the strike and the mandala gathering again, and
-   the clouds' gust (the clouds are off anyway, `SHOW_CLOUDS` in the page).
+   by the reader's scrolling (the bow and the strike came back on
+   2026-11-30, drawn by the hand, above), and the clouds' gust (the clouds
+   are off anyway, `SHOW_CLOUDS` in the page).
 
    Canvas rather than the ring layers Mother Nature uses: see
    `lib/moon-mandala.ts` for why a ring's transform could not say this. A
@@ -213,12 +232,79 @@ const HAIR_INK = 1
 const SPLASH_S = 0.9
 const SPLASH_R = 16
 
+/* --- The bow, by the hand (2026-11-30) ------------------------------------- */
+
+/** Seconds a press's ink takes to cross the mandala: quicker than the drop's `INK_S`, the hand waiting on it. */
+const INK_PRESS_S = 1
+/**
+ * The bow can only be drawn once it is inked: the draw is held back until the
+ * ink has gone this far, and has all of it by the time the ink is done.
+ */
+const INK_BEFORE_DRAW = 0.3
+/** Seconds a press held draws the bow full in. */
+const HOLD_DRAW_S = 1.8
+/** Seconds the bow draws itself in, after a click or a press let go early (the old sequence's figure). */
+const DRAW_MIN_S = 1.4
+/** Seconds a bow let go of without a strike (the page scrolled under the finger) gives back in. */
+const RELAX_S = 0.6
+/** A press shorter than this is a click: it plays it all. */
+const TAP_MS = 280
+/** A press let go with the bow drawn less than this far plays the rest by itself rather than loosing a bow barely drawn. */
+const LOOSE_MIN = 0.35
+/** On a touch screen, how long a finger must stay before its press counts (a swipe is cancelled by then). */
+const TOUCH_WAIT_MS = 160
+/**
+ * As the bow is drawn, the rings on the moon quicken further, by degrees, in
+ * step with it: at a full draw `1 + MOON_DRAW_QUICK` times their hushed pace.
+ */
+const MOON_DRAW_QUICK = 1
+/**
+ * How far the rings draw in at full draw, as a share of their radius: the
+ * innermost by DRAW_MIN, the outermost by DRAW_MAX, so the mandala tightens as
+ * well as shrinking. And how much each shape shrinks in itself.
+ */
+const DRAW_MIN = 0.12
+const DRAW_MAX = 0.3
+const SHRINK = 0.38
+/**
+ * The bow is drawn from the centre out: each shape draws over the last
+ * 1 − DRAW_WAVE of the draw, the further out the later (drawn all together
+ * the author found it read as the whole drawing being scaled).
+ */
+const DRAW_WAVE = 0.3
+
+/* --- The strike (the old sequence's figures) ------------------------------- */
+
+/** Seconds for a loosed shape's speed to fall by e: drag on an arrow. */
+const LOOSE_TAU = 0.22
+/** How far a shape flies, in units: this, plus a share of its own radius, so the rim flies furthest. */
+const LOOSE_FAR = 140
+const LOOSE_FAR_PER = 0.6
+/** Seconds of flight a shape streaks over, like a photograph of it in motion. */
+const BLUR_S = 0.022
+/** The longest a streak may be, in units (uncapped, the first frame was a starburst of long rays). */
+const STREAK_MAX = 14
+/** Seconds a loosed shape takes to fade out. */
+const LOOSE_FADE_S = 0.85
+/** Seconds between the centre letting go and the rim: the strike leaves from the middle. */
+const LOOSE_STAGGER = 0.07
+/** Seconds after the strike the mandala begins to gather again, how long each ring takes, and the lag from centre to rim. */
+const RETURN_AFTER = 1.3
+const RETURN_S = 2.2
+const RETURN_STAGGER = 0.8
+/** Where a returning shape starts from, as shares of its place and its size. */
+const RETURN_FROM = 0.9
+const RETURN_SHRINK = 0.82
+
 /** Non-finite to 0, as everywhere on the site that divides by a measurement. */
 const clamp01 = (t: number) => (t > 0 ? (t < 1 ? t : 1) : 0)
 const smooth = (t: number) => t * t * (3 - 2 * t)
 /** Eases `value` toward `target` over the time constant `tau`, whatever the frame rate. */
 const approach = (value: number, target: number, tau: number, dt: number) =>
   value + (target - value) * (1 - Math.exp(-dt / tau))
+/** How far a shape `r` units from the centre is drawn, of a mandala `reach` across, when the bow is drawn `d`. */
+const bowAt = (d: number, r: number, reach: number) =>
+  smooth(clamp01((d - (DRAW_WAVE * r) / reach) / (1 - DRAW_WAVE)))
 
 /** Deterministic PRNG, so every visitor sees the same drops. */
 function seeded(seed: number) {
@@ -248,6 +334,8 @@ type Group = {
    * scaled, rather than traced again every frame.
    */
   kept: Path2D[]
+  /** The figures `kept` was traced at (the bow's draw), so it is traced again only when they change. */
+  keptAt: string
 }
 
 function groupRings(art: MoonArt, rings: MoonRing[]): Group[] {
@@ -284,6 +372,7 @@ function groupRings(art: MoonArt, rings: MoonRing[]): Group[] {
       // it sits, so the canvas takes over from the still picture unseen.
       clock: breathes ? up * BREATH_LIFE * period : 0,
       kept: [],
+      keptAt: "",
     }
   })
 }
@@ -316,8 +405,12 @@ function breaths(clock: number, period: number, fadeIn = SURFACE): { out: number
 
 const STILL = [{ out: 0, alpha: 1 }]
 
-/** Adds one outline to a path: its middle at `radius`, turned by `turn`, scaled along and across its radius. */
-function trace(path: Path2D, shape: MoonShape, radius: number, turn: number, along: number, across: number) {
+/**
+ * Adds one outline to a path: its middle at `radius`, turned by `turn`, scaled
+ * along and across its radius, and moved `shift` units along it (a streak
+ * drawn backward from its leading edge).
+ */
+function trace(path: Path2D, shape: MoonShape, radius: number, turn: number, along: number, shift: number, across: number) {
   const angle = shape.angle + turn
   const ux = Math.cos(angle)
   const uy = Math.sin(angle)
@@ -325,7 +418,7 @@ function trace(path: Path2D, shape: MoonShape, radius: number, turn: number, alo
   const cy = radius * uy
   const local = shape.local
   for (let i = 0; i < local.length; i += 2) {
-    const a = local[i] * along
+    const a = local[i] * along + shift
     const b = local[i + 1] * across
     const x = cx + a * ux - b * uy
     const y = cy + a * uy + b * ux
@@ -345,7 +438,7 @@ type Drip = {
   sent: boolean
 }
 
-type Phase = "rest" | "fall" | "ink" | "recede"
+type Phase = "rest" | "fall" | "ink" | "strike" | "recede"
 
 export function MoonMandala({
   rings,
@@ -409,6 +502,19 @@ export function MoonMandala({
     let dropAlpha = 1
     let landAt = -1
     let hush = 0
+    /** The ink's pace: the drop's, or a press's. */
+    let inkS = INK_S
+
+    /* The bow (2026-11-30). */
+    /** How far it is drawn, 0 → 1, and where it is going. */
+    let drawn = 0
+    let drawTarget = 0
+    /** Plays itself to the strike (a click, or a press let go early). */
+    let auto = false
+    /** A press held on the mandala. */
+    let holding = false
+    let strikeAt = -1
+    let drawnAtStrike = 0
 
     const measure = () => {
       const rect = box.getBoundingClientRect()
@@ -481,6 +587,39 @@ export function MoonMandala({
       landAt = -1
       sendNext = false
       drips = drips.filter((d) => !d.sent)
+      drawn = drawTarget = 0
+      auto = holding = false
+      strikeAt = -1
+      inkS = INK_S
+    }
+
+    /** A press on the mandala (or a click's start): inked at once from the centre if it is not already. */
+    const press = (now: number) => {
+      if (phase === "strike") return false
+      if (phase !== "ink") {
+        // From its colours, or from a drop still falling, or from its ink fading.
+        const fading = phase === "recede" && ink >= 1
+        phase = "ink"
+        drips = drips.filter((d) => !d.sent)
+        sendNext = false
+        armed = false
+        dropAlpha = 1
+        if (!fading) {
+          ink = 0
+          inkAlpha = 1
+          inkS = INK_PRESS_S
+          landAt = now
+        }
+      }
+      return true
+    }
+    /** Looses the bow. */
+    const strike = (now: number) => {
+      phase = "strike"
+      strikeAt = now
+      drawnAtStrike = drawn
+      auto = holding = false
+      drawTarget = 0
     }
 
     /** Where the moon stands in the window, and the phase it calls for. */
@@ -522,9 +661,39 @@ export function MoonMandala({
           }
           break
         }
-        case "ink":
-          ink = Math.min(1, ink + dt / INK_S)
-          if (gone || back) phase = "recede"
+        case "ink": {
+          ink = Math.min(1, ink + dt / inkS)
+          // ink fading when a press came: it comes back
+          inkAlpha = Math.min(1, inkAlpha + dt / 0.4)
+          if (gone || back) {
+            phase = "recede"
+            auto = holding = false
+            drawTarget = 0
+            break
+          }
+          // The bow: drawn while held or playing itself, given back otherwise,
+          // never further than the ink allows.
+          drawTarget = holding || auto ? 1 : 0
+          const most = clamp01((ink - INK_BEFORE_DRAW) / (1 - INK_BEFORE_DRAW))
+          const toward = Math.min(drawTarget, most)
+          if (toward > drawn) drawn = Math.min(toward, drawn + dt / (auto ? DRAW_MIN_S : HOLD_DRAW_S))
+          else drawn = Math.max(toward, drawn - dt / RELAX_S)
+          if (auto && drawn >= 1) strike(now)
+          break
+        }
+        case "strike":
+          // Loosed, flown, gathered again: back to rest, where the drop may
+          // come again once the reader has gone back up past its line.
+          // the ink goes on to the rim, for a bow loosed before it got there
+          ink = Math.min(1, ink + dt / inkS)
+          if ((now - strikeAt) / 1000 > RETURN_AFTER + RETURN_S + RETURN_STAGGER) {
+            phase = "rest"
+            armed = false
+            ink = drawn = drawTarget = 0
+            inkAlpha = dropAlpha = 1
+            strikeAt = landAt = -1
+            inkS = INK_S
+          }
           break
         case "recede":
           // The moon's disc has gone off the top of the window, or the reader
@@ -532,7 +701,8 @@ export function MoonMandala({
           // the ink fade, the rings wake, and it can all play again.
           inkAlpha = Math.max(0, inkAlpha - dt / UNINK_S)
           dropAlpha = Math.max(0, dropAlpha - dt / UNDROP_S)
-          if (inkAlpha <= 0 && dropAlpha <= 0) reset()
+          drawn = Math.max(0, drawn - dt / RELAX_S)
+          if (inkAlpha <= 0 && dropAlpha <= 0 && drawn <= 0) reset()
           break
       }
 
@@ -556,7 +726,7 @@ export function MoonMandala({
         if (g.radius < MOON_RIM) {
           const out = innerMax > innerMin ? (g.radius - innerMin) / (innerMax - innerMin) : 0
           const quick = MOON_QUICK_CENTRE + (MOON_QUICK_RIM - MOON_QUICK_CENTRE) * out
-          pace = 1 + (quick - 1) * hush
+          pace = (1 + (quick - 1) * hush) * (1 + MOON_DRAW_QUICK * drawn)
         }
         g.turn += ((g.motion.spin ?? 0) * pace * dt * Math.PI) / 180
         g.clock += pace * dt
@@ -568,12 +738,17 @@ export function MoonMandala({
       ctx.lineCap = "round"
       ctx.lineJoin = "round"
 
-      // The ink: a radial gradient while its edge is crossing the mandala,
-      // solid once it has passed the rim.
       const reach = art.reach
+      const strikeAge = phase === "strike" ? (now - strikeAt) / 1000 : -1
+      /** A shape's place under the bow, as a share of its own, when it is drawn `b`. */
+      const pull = (b: number, s: MoonShape) => 1 - b * (DRAW_MIN + ((DRAW_MAX - DRAW_MIN) * s.r) / reach)
+
+      // The ink: a radial gradient while its edge is crossing the mandala,
+      // solid once it has passed the rim, so the shapes flying out past any
+      // radius at the strike stay black.
       let inkStyle: string | CanvasGradient | null = null
       let inkOnly = false
-      if (ink > 0 && (phase === "ink" || phase === "recede")) {
+      if (ink > 0 && (phase === "ink" || phase === "recede" || (phase === "strike" && strikeAge < RETURN_AFTER))) {
         if (ink >= 1) {
           inkStyle = INK
           inkOnly = inkAlpha >= 1
@@ -599,18 +774,23 @@ export function MoonMandala({
       }
 
       /**
-       * Strokes a ring's outlines in its colours, the ink, or both. `kept`
-       * draws them from the paths traced once, turned by `turn` and scaled by
-       * `zoom`; otherwise `place` traces them afresh.
+       * Strokes a ring's outlines in its colours, the ink, or both. With
+       * `keep` the paths are kept under those figures and traced again only
+       * when they change (at rest, or with the bow still), drawn turned by
+       * `turn` and scaled by `zoom`; without it they are traced afresh.
        */
       const paint = (
         g: Group,
         alpha: number,
-        place: ((s: MoonShape, path: Path2D) => void) | null,
+        withInk: boolean,
+        withColour: boolean,
+        place: (s: MoonShape, path: Path2D) => void,
+        keep?: string,
         turn = 0,
         zoom = 1,
       ) => {
         if (alpha <= 0.002 || !art) return
+        const reuse = keep !== undefined && g.keptAt === keep && g.kept.length === g.runs.length
         const moved = turn !== 0 || zoom !== 1
         if (moved) {
           const cos = Math.cos(turn) * scale * zoom
@@ -619,25 +799,21 @@ export function MoonMandala({
         }
         for (let n = 0; n < g.runs.length; n++) {
           const run = g.runs[n]
-          let path = place ? null : g.kept[n]
+          let path = reuse ? g.kept[n] : null
           if (!path) {
             path = new Path2D()
-            for (let i = run.from; i < run.to; i++) {
-              const s = g.shapes[i]
-              if (place) place(s, path)
-              else trace(path, s, s.r, 0, 1, 1)
-            }
-            if (!place) g.kept[n] = path
+            for (let i = run.from; i < run.to; i++) place(g.shapes[i], path)
+            if (keep !== undefined) g.kept[n] = path
           }
           const stroke = art.strokes[run.stroke]
-          if (!inkOnly) {
+          if (withColour) {
             const [w, k] = hair(stroke.width)
             ctx.globalAlpha = alpha * k
             ctx.strokeStyle = stroke.color
             ctx.lineWidth = w / zoom
             ctx.stroke(path)
           }
-          if (inkStyle) {
+          if (withInk && inkStyle) {
             const [w, k] = hair(Math.max(stroke.width, INK_WIDTH))
             ctx.globalAlpha = alpha * inkAlpha * k
             ctx.strokeStyle = inkStyle
@@ -645,6 +821,7 @@ export function MoonMandala({
             ctx.stroke(path)
           }
         }
+        if (keep !== undefined) g.keptAt = keep
         if (moved) ctx.setTransform(scale, 0, 0, scale, origin, origin)
       }
 
@@ -653,20 +830,84 @@ export function MoonMandala({
         const grow = g.motion.scale ?? 0
         const lengthen = g.motion.stretch ?? 0
         const air = g.breathes ? breaths(g.clock, g.period, g.radius < MOON_RIM ? MOON_FADE_IN : SURFACE) : STILL
-        for (const { out, alpha } of air) {
+
+        if (strikeAge < 0) {
+          // At rest, falling, inking, drawn: every shape in its place, drawn in
+          // toward the centre by the bow and shrunk in itself, the centre first.
           if (!drift && !lengthen) {
             // A ring that only turns, or grows and shrinks as it breathes: the
-            // paths traced once, drawn turned and scaled, so moving costs it nothing.
-            paint(g, alpha, null, g.turn, 1 + grow * out)
+            // paths traced once as they stand under the bow, drawn turned and
+            // scaled, so moving costs it nothing while the bow is still.
+            for (const { out, alpha } of air)
+              paint(
+                g,
+                alpha,
+                true,
+                !inkOnly,
+                (sh, path) => {
+                  const b = bowAt(drawn, sh.r, reach)
+                  const across = 1 - b * SHRINK
+                  trace(path, sh, sh.r * pull(b, sh), 0, across, 0, across)
+                },
+                `${drawn}`,
+                g.turn,
+                1 + grow * out,
+              )
           } else {
+            for (const { out, alpha } of air) {
+              const zoom = 1 + grow * out
+              paint(g, alpha, true, !inkOnly, (sh, path) => {
+                const b = bowAt(drawn, sh.r, reach)
+                const size = (1 - b * SHRINK) * zoom
+                const along = size * (1 + lengthen * out)
+                trace(path, sh, (sh.r * zoom + out * drift) * pull(b, sh), g.turn, along, 0, size)
+              })
+            }
+          }
+          continue
+        }
+
+        // The strike. The ring lets go a moment after the centre, and every
+        // shape flies straight out, fastest at first, streaking backward
+        // along its way by as far as it travels in BLUR_S.
+        const loose = strikeAge - (LOOSE_STAGGER * g.radius) / reach
+        if (loose < LOOSE_FADE_S) {
+          const fade = loose < 0 ? 1 : 1 - smooth(clamp01((loose - 0.05) / (LOOSE_FADE_S - 0.05)))
+          const drag = loose < 0 ? 1 : Math.exp(-loose / LOOSE_TAU)
+          for (const { out, alpha } of air) {
             const zoom = 1 + grow * out
-            const along = zoom * (1 + lengthen * out)
-            paint(g, alpha, (s, path) => trace(path, s, s.r * zoom + out * drift, g.turn, along, zoom))
+            paint(g, alpha * fade, true, false, (sh, path) => {
+              // Loosed from where the bow held it at the strike.
+              const b = bowAt(drawnAtStrike, sh.r, reach)
+              const size = (1 - b * SHRINK) * zoom
+              const along = size * (1 + lengthen * out)
+              const far = LOOSE_FAR + LOOSE_FAR_PER * sh.r
+              const flown = loose < 0 ? 0 : far * (1 - drag)
+              const streak = loose < 0 ? 0 : Math.min(STREAK_MAX, (far / LOOSE_TAU) * drag * BLUR_S)
+              // Streaked backward, so its leading edge stays where it would be.
+              const streaked = sh.half > 0 ? along + streak / (2 * sh.half) : along
+              trace(path, sh, (sh.r * zoom + out * drift) * pull(b, sh) + flown, g.turn, streaked, sh.half * (along - streaked), size)
+            })
+          }
+        }
+
+        // And gathers again where it was, from the centre out, in its own colours.
+        const back = smooth(clamp01((strikeAge - RETURN_AFTER - (RETURN_STAGGER * g.radius) / reach) / RETURN_S))
+        if (back > 0) {
+          const size0 = RETURN_SHRINK + (1 - RETURN_SHRINK) * back
+          const place = RETURN_FROM + (1 - RETURN_FROM) * back
+          for (const { out, alpha } of air) {
+            const zoom = 1 + grow * out
+            const size = size0 * zoom
+            const along = size * (1 + lengthen * out)
+            paint(g, alpha * back, false, true, (sh, path) =>
+              trace(path, sh, (sh.r * zoom + out * drift) * place, g.turn, along, 0, size),
+            )
           }
         }
       }
 
-      // The ring the drop leaves as it lands.
+      // The ring the ink leaves where it lands.
       if (landAt >= 0) {
         const u = (now - landAt) / 1000 / SPLASH_S
         if (u < 1) {
@@ -803,8 +1044,97 @@ export function MoonMandala({
     ro.observe(box)
     ro.observe(section)
 
+    /* The hand (2026-11-30): a press on the mandala draws the bow, letting go looses it. */
+    /** Whether a point on the screen lies on the mandala (within its outermost reach). */
+    const onMandala = (x: number, y: number) => {
+      if (!art) return false
+      const rect = box.getBoundingClientRect()
+      const unit = rect.width / (2 * art.extent)
+      if (!unit) return false
+      return Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.width / 2)) <= art.reach * unit
+    }
+    let pressId = -1
+    let pressAt = 0
+    let counted = false
+    let wait = 0
+    const begin = () => {
+      wait = 0
+      if (!raf || !press(performance.now())) {
+        pressId = -1
+        return
+      }
+      counted = true
+      holding = true
+    }
+    const onDown = (e: PointerEvent) => {
+      if (pressId >= 0 || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return
+      if (!onMandala(e.clientX, e.clientY)) return
+      pressId = e.pointerId
+      pressAt = performance.now()
+      counted = false
+      if (e.pointerType === "mouse") {
+        // no text selected, no picture dragged, by a held press
+        e.preventDefault()
+        begin()
+      } else {
+        // a finger counts once it has stayed: a swipe begun here is cancelled by then
+        wait = window.setTimeout(begin, TOUCH_WAIT_MS)
+      }
+    }
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== pressId) return
+      pressId = -1
+      const short = performance.now() - pressAt < TAP_MS
+      if (!counted) {
+        // a tap before its press counted: it plays it all
+        clearTimeout(wait)
+        wait = 0
+        if (!raf || !press(performance.now())) return
+        auto = true
+        return
+      }
+      holding = false
+      if (phase !== "ink") return
+      if (short || drawn < LOOSE_MIN) auto = true
+      else strike(performance.now())
+    }
+    const onCancel = (e: PointerEvent) => {
+      // the page began to scroll under the finger: nothing, or the bow gives back
+      if (e.pointerId !== pressId) return
+      pressId = -1
+      clearTimeout(wait)
+      wait = 0
+      holding = false
+    }
+    // a hand over the mandala, on a computer
+    let hand = false
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      const on = onMandala(e.clientX, e.clientY)
+      if (on !== hand) {
+        hand = on
+        section.style.cursor = on ? "pointer" : ""
+      }
+    }
+    // a long press on a phone opens no menu over the mandala
+    const onMenu = (e: MouseEvent) => {
+      if (onMandala(e.clientX, e.clientY)) e.preventDefault()
+    }
+    section.addEventListener("pointerdown", onDown)
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onCancel)
+    section.addEventListener("pointermove", onMove, { passive: true })
+    section.addEventListener("contextmenu", onMenu)
+
     return () => {
       disposed = true
+      clearTimeout(wait)
+      section.removeEventListener("pointerdown", onDown)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onCancel)
+      section.removeEventListener("pointermove", onMove)
+      section.removeEventListener("contextmenu", onMenu)
+      section.style.cursor = ""
       io.disconnect()
       ro.disconnect()
       if (raf) cancelAnimationFrame(raf)

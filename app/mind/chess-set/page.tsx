@@ -354,6 +354,11 @@ export default async function ChessSetPage() {
           padding-top: 120px;
           padding-bottom: calc(${MANDALA_BELOW_FOOT} * var(--moon-w) + ${MANDALA_FOOT_PX}px);
           overflow: hidden;
+          /* A press held on the mandala draws its bow (2026-11-30): it selects
+             nothing, and on a phone opens no menu over the moon. */
+          -webkit-user-select: none;
+          user-select: none;
+          -webkit-touch-callout: none;
         }
         .chess-moon-media {
           position: relative;
@@ -655,11 +660,16 @@ export default async function ChessSetPage() {
         </div>
 
         <div className="chess-hero-media">
+          {/* "Imagine headline" since 2026-11-30 (the author's asking): the
+              same army, with the gold piece's reflection whole, its head no
+              longer cut by the frame's foot. 2400px AVIF, 67KB; the PNG it
+              replaced was served whole, 1.75MB (images are unoptimized). The
+              homepage's For Mind shows the same file. */}
           <Image
-            src="/images/chess-set/hero.png"
+            src="/images/chess-set/headline-2400.avif"
             alt="Chess Set — PANDOV"
-            width={2667}
-            height={1861}
+            width={2400}
+            height={1653}
             className="chess-hero-image"
             priority
           />

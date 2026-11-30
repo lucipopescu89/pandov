@@ -11,6 +11,8 @@ import { MakingHarag } from "@/components/making-harag"
 import { MakingHeavy } from "@/components/making-heavy"
 import { FIRE_SECTION_EXTRA, FIRE_FROM_S1, PHONE_FIRE_Z, PHONE_FIRE_FROM_S1, HEAVY_LEAN } from "@/lib/making-rhythm"
 import { TEXT_FONT, TEXT_SIZE, TEXT_TRACK, JULIUS, TRACK } from "@/lib/type"
+import { TEXT_LEFT, TEXT_LEFT_PHONE } from "@/lib/layout"
+import { AboveFade } from "@/components/above-fade"
 
 /**
  * /making, after the author's Figma frame "Making Page - MAIN" (node 4158:180,
@@ -344,13 +346,53 @@ const CSS = `
   .mk.mk-ed .mk-pr-ch{left:8vw}
   .mk.mk-ed .mk-last{padding-left:8vw !important;padding-right:8vw !important}
 }
+/* ── Words above the pictures (2026-11-30, the author's asking, to see how it looks): .mk-above on <main>. Each
+   passage's words stand over its picture, never on it, a third of the width in (TEXT_LEFT, the site's rule that
+   day), in the one colour of words on the dark, coming in softly as they come up (AboveFade). The words the
+   passages set on their pictures are hidden (left in place, so taking .mk-above off brings everything back), and
+   every picture is the same distance from the next: --aw-gap from a picture's foot to the next words, --aw-under
+   from the words to their picture. Heavy Light's scene stands in the middle of its held window, so its passage
+   is pulled up by the window's margin (--t1) and the print's words by as much. ── */
+.mk-above{--aw-gap:16vh;--aw-under:6vh}
+.mk-above .mk-above-w{position:relative;z-index:5;padding:0 24px 0 ${TEXT_LEFT};margin:0 0 var(--aw-under)}
+.mk-above .mk-above-w p{margin:0;line-height:2}
+.mk-above .mk-above-w .mk-lines>span{white-space:normal}
+.mk-aw{opacity:0;transform:translateY(14px);transition:opacity 1.2s ease,transform 1.2s ease}
+.mk-aw.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.mk-aw{opacity:1;transform:none;transition:none}}
+.mk-above [data-mk="wood-words-1"],.mk-above [data-mk="wood-words-2"],.mk-above [data-mk="fire-words"],
+.mk-above .mk-hg-words,.mk-above .mk-scan-words,.mk-above .mk-dr-words,.mk-above .mk-hl-words,.mk-above .mk-pr-ch{display:none !important}
+.mk-above .mk-dr-2{margin-top:var(--aw-gap)}
+.mk-above .mk-hl{margin-top:calc(-1 * var(--t1))}
+.mk-above .mk-above-print{margin-top:calc(var(--aw-gap) - var(--t1))}
+@media (min-width:768px){
+  .mk-above.mk-flow .mk-c1{padding:0 0 var(--aw-gap)}
+  .mk-above.mk-flow .mk-fs{padding:0 0 var(--aw-gap)}
+  .mk-above.mk-flow .mk-hg{margin-bottom:var(--aw-gap)}
+  .mk-above.mk-flow .mk-scan{margin-top:0}
+  .mk-above.mk-flow .mk-scan-win{padding:0 0 var(--aw-gap)}
+  .mk-above.mk-flow .mk-scan-frame{margin:0 auto}
+  .mk-above.mk-flow .mk-c3{padding:0 0 var(--aw-gap)}
+  .mk-above.mk-flow .mk-pr{padding:0 0 24vh}
+}
+@media (max-width:767px){
+  .mk-above{--aw-gap:12vh;--aw-under:4vh}
+  .mk-above .mk-above-w{padding:0 ${TEXT_LEFT_PHONE}}
+  .mk-above .mk-c1{padding:0 0 var(--aw-gap)}
+  .mk-above .mk-fs{padding:0 0 var(--aw-gap)}
+  .mk-above .mk-hg{margin-bottom:var(--aw-gap)}
+  .mk-above .mk-scan{margin-top:0}
+  .mk-above .mk-scan .mk-scan-win{padding:0 0 var(--aw-gap)}
+  .mk-above .mk-c3{padding:0 0 var(--aw-gap)}
+  .mk-above .mk-pr{padding:0 0 20vh}
+}
 `
 
 export function MakingPage() {
   const draw = woodDrawing()
   const woodTop = (px: number) => `calc(var(--h1) * ${((px - WOOD.top) / WOOD.h).toFixed(4)})`
   return (
-    <main className="mk mk-flow mk-ed w-full">
+    <main className="mk mk-flow mk-ed mk-above w-full">
       {/* `mk-flow`: the page flows, held only for the turning piece and Heavy Light (2026-11-19, the author's asking,
           on a phone first, then on a computer to see). Without it, a computer has the held passages again. */}
       <style>{CSS}</style>
@@ -372,7 +414,20 @@ export function MakingPage() {
         </p>
       </div>
 
-      {/* 2. The found wood, and the fire over it */}
+      {/* 2. The found wood, and the fire over it. Each passage's words stand above its picture since 2026-11-30
+          (.mk-above, to try); the words the passages set on their pictures are hidden while it is on. */}
+      <AboveFade className="mk-above-w mk-above-found">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">I — Found</span>
+          <span className="mk-lines">
+            <span>It can be discovered in nature, among forms shaped by time.</span>
+            <span className="mk-gap" />
+            <span>Or in discarded objects, waiting to be reimagined.</span>
+            <span className="mk-gap" />
+            <span>Or anywhere there is a quiet potential.</span>
+          </span>
+        </p>
+      </AboveFade>
       <section className="mk-c1" data-mk="wood">
         <div className="mk-hold">
           {/* The plate: the photograph, larger than its frame, and its
@@ -432,6 +487,16 @@ export function MakingPage() {
       </section>
 
       {/* The fire: its own passage since 2026-11-19, going up the window all the way */}
+      <AboveFade className="mk-above-w mk-above-treat">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">II — Treat</span>
+          <span className="mk-lines">
+            <span>Through careful cleaning and surface treatment.</span>
+            <span className="mk-gap" />
+            <span>The excess is stripped away to reveal its raw, organic beauty.</span>
+          </span>
+        </p>
+      </AboveFade>
       <section className="mk-fs" data-mk="fire-sec">
         <div className="mk-fs-stage">
         <div className="mk-fire" data-mk="fire">
@@ -475,6 +540,16 @@ export function MakingPage() {
 
       {/* 2b. The piece on its branch, coming in from the right and turning with the scroll, on the dark; its
           words only while its lamp is out (2026-11-19); the white comes at its end */}
+      <AboveFade className="mk-above-w mk-above-scan">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">III — Scan</span>
+          <span className="mk-lines">
+            <span>Most of the found pieces are 3D scanned.</span>
+            <span>Hundreds of photographs are captured</span>
+            <span>to digitally reconstruct every detail.</span>
+          </span>
+        </p>
+      </AboveFade>
       <MakingHarag
         color={INK.night}
         words={
@@ -488,6 +563,15 @@ export function MakingPage() {
       />
 
       {/* 3. The scan: the photograph and its 3D scan, either side of a line */}
+      <AboveFade className="mk-above-w mk-above-geometry">
+        <p style={{ color: INK.night }}>
+          <span className="mk-lines">
+            <span>Capturing their exact geometry reveals what works visually,</span>
+            <span>while allowing new elements to be engineered</span>
+            <span>for a precise physical fit.</span>
+          </span>
+        </p>
+      </AboveFade>
       <MakingScan
         color={INK.night}
         words={
@@ -509,6 +593,15 @@ export function MakingPage() {
       {/* 4. The drawings (2026-11-21, the author's asking; the sketches photograph and Siluet 2 rising out of it
           until then): the first sheet of drawings under the scan, going up with the page and fading as it goes;
           the words come as it fades, and the second sheet with them (MakingScroll). */}
+      <AboveFade className="mk-above-w mk-above-drawing">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">IV — Drawing</span>
+          <span className="mk-lines">
+            <span>Another way to search for a form is on a blank sheet of paper.</span>
+            <span>Here, an imagined silhouette gradually takes shape.</span>
+          </span>
+        </p>
+      </AboveFade>
       <section className="mk-c3" data-mk="paper">
         <div className="mk-stage mk-drs" data-mk="stage">
           <div className="mk-dr-1w">
@@ -546,6 +639,16 @@ export function MakingPage() {
       {/* 5. Heavy Light: the wooden piece and its four models turning beside it,
           then the dark and the last words (until 2026-11-19 they came over the
           sketches; the sentence on the models was the end of the words above). */}
+      <AboveFade className="mk-above-w mk-above-modeling">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">V — Modeling</span>
+          <span className="mk-lines">
+            <span>Once drawn, the form is modeled digitally</span>
+            <span>and brought into the physical world</span>
+            <span>through 3D printing, CNC milling and hand finishing.</span>
+          </span>
+        </p>
+      </AboveFade>
       <MakingHeavy
         words={
           <>
@@ -563,6 +666,11 @@ export function MakingPage() {
           figure layer by layer, after Heavy Light and before the last words. It goes up with the page, as the
           fire does in the flow: out of transparency as it comes, into the white as the last screen comes up
           (MakingScroll), so the last words never stand over it. */}
+      <AboveFade className="mk-above-w mk-above-print">
+        <p style={{ color: INK.night }}>
+          <span className="mk-ch">VI — Print</span>
+        </p>
+      </AboveFade>
       <section className="mk-pr" data-mk="print-sec">
         <div className="mk-pr-box" data-mk="print">
           <MakingVideo

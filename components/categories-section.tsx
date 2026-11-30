@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { ease, heroUp } from "@/lib/played-beat"
-import { JULIUS_MIN, TRACK } from "@/lib/type"
+import { JULIUS, JULIUS_MIN, TEXT_FONT, TEXT_SIZE, TEXT_TRACK, TRACK } from "@/lib/type"
+import { SECTION_GAP, SECTION_GAP_PHONE, TEXT_LEFT, TEXT_LEFT_PHONE } from "@/lib/layout"
+import { MIND_LINE } from "@/components/collection-intro"
+import { SpaceLamp } from "@/components/space-lamp"
 
 /** Chess (Mind), figure (Body) and lamp (Space) all sit slightly back. */
 const CATEGORY_IMAGE_OPACITY = 0.85
@@ -39,53 +42,85 @@ const LABEL_GAP = 48
 const ROW_GAP = "28vh"
 const ROW_GAP_PHONE = "18vh"
 /**
- * For Mind's row is the screen it is played on, right under the doors, so it
- * cannot move down the page. Its words stand `ROW_GAP` down that screen
- * instead (they were centred with it, and sat high and close under the doors,
- * the author's report), and For Body's row opens with what `ROW_GAP` still
- * needs after the dark left under For Mind's band on its screen: worked out
- * in CSS from the band's height and the words' (`LABEL_H*`, measured roughly:
- * the two lines and `LABEL_GAP`).
- */
-const LABEL_H = 104
-const LABEL_H_PHONE = 96
-const MIND_BAND_VH = 52
-/** The computer's chess photograph is this share of the page's width tall. */
-const MIND_PHOTO_VW = +((900 / 2968) * 100).toFixed(3)
-/**
- * The band whole on the screen, always, with dark under it (2026-11-21, the
- * author's asking, twice the same morning). On a wide screen the photograph,
- * drawn the page's width, grew taller than the screen had room for and was cut
- * at its foot. First the band was let grow with it and run a little below the
- * screen; seen, the author asked instead for the band to be seen whole, the
- * dark showing under it, and the photograph scaled to fit.
+ * The three rows as the author laid them out on 2026-11-30 (a mock-up of the
+ * homepage, and the same morning's asking). Every row's words stand on the
+ * left, as far in as Making's (`TEXT_LEFT` in `lib/layout.ts`, the site's rule
+ * for left text since that day).
  *
- * So the band is never less than `MIND_BAND_WHITE` times the photograph, white
- * above and below the board (the photograph itself leaves only 4–5% of its
- * height white either side), not less than `MIND_BAND_VH`, and never more
- * than `MIND_BAND_MAX`, which wins over both: the screen less the dark above
- * the words (`ROW_GAP`),
- * the words (`LABEL_H`) and `MIND_DARK_UNDER` of dark under it. Where that
- * limit holds, the photograph is drawn narrower than the page, centred in the
- * band's white (`MIND_PHOTO_W`; its own edges are white, so it reads as one
- * white). On a laptop of 1440 × 900 and smaller screens the limit is what
- * sizes it; on a 1920 monitor too unless the window is nearly full height.
+ *  - **For Mind**: "For Mind", Mind's statement ("Objects that invite
+ *    curiosity.", `MIND_LINE`, taken off the head of the Mind page) and "→
+ *    Explore"; under them the Chess Set page's first photograph, the army in
+ *    the dark with the one gold piece, the page's whole width as on the Chess
+ *    Set page, the same file (`chess-set/headline-2400.avif`, "Imagine
+ *    headline", since 2026-11-30 with the gold piece's reflection whole). Its ground is #202020 to its edges, so it lies on
+ *    the dark with no band or frame. For an hour that morning it was fitted
+ *    whole into the screen, centred; the author asked for it the page's width.
+ *  - **For Body**: "For Body" and "→ Explore", and right of them, from the
+ *    page's middle, the Seed earrings on #202020 (`cat-body-seeds.avif`, cut
+ *    from "Seed Earrings 202020.png" round the pair), not too large
+ *    (`BODY_PIC_H`). Until then the Mother Nature pendant on white in a white
+ *    band, its words centred over it.
+ *  - **For Space**: the lamp that goes out and lights (`SpaceLamp`,
+ *    `components/space-lamp.tsx`), and Making's words with it.
+ *
+ * The rows stand closer than `ROW_GAP` now (`SECTION_GAP`, one distance
+ * between all the homepage's sections): the chess photograph's foot is its reflections dying into the dark,
+ * so the dark under it is already a pause.
  */
-const MIND_BAND_WHITE = 1.15
-const MIND_DARK_UNDER = "8vh"
-const MIND_BAND_MAX = `calc(100vh - ${ROW_GAP} - ${LABEL_H}px - ${MIND_DARK_UNDER})`
-const MIND_BAND = `min(${MIND_BAND_MAX}, max(${MIND_BAND_VH}vh, ${+(MIND_PHOTO_VW * MIND_BAND_WHITE).toFixed(3)}vw))`
-/** The photograph's width on a computer: the page's, or less where the band's limit holds. */
-const MIND_PHOTO_W = `min(100%, calc(${MIND_BAND_MAX} * ${+(2968 / 900 / MIND_BAND_WHITE).toFixed(4)}))`
+const MIND_PHOTO_ASPECT = 2400 / 1653
+/** From the title to the statement, and from the statement to "→ Explore", px. */
+const MIND_LINE_GAP = 24
+const EXPLORE_GAP = 18
+/** The earrings' height: about a third of the page's width, never more than this share of the screen. */
+const BODY_PIC_H = "min(34vw, 58vh)"
+const BODY_PIC_ASPECT = 2150 / 2560
 /**
- * For Body's row opens with this, so the dark under For Mind's band is
- * `ROW_GAP` too: what `ROW_GAP` still needs after the dark left under the band
- * on For Mind's screen, and `ROW_GAP` whole where the row is taller than the
- * screen and leaves none.
+ * One distance between the homepage's sections (2026-11-30, the author's
+ * asking), measured between what is seen, not between the pictures' boxes:
+ * the photographs stand on #202020 with margins of their own, not all cut
+ * alike (the author's warning), so each row's distance takes off the dark its
+ * pictures bring. The chess photograph's foot is 14.26% dark (its reflections
+ * end at 1575 of 1837), its top 17.58% (the army begins at 323); the
+ * earrings' cut has 5.55% dark over the pair and 5.82% under it; the lamp's
+ * daylight cut has none. `--sec-gap` is also the distance from the ground to
+ * For Mind's words, and from the lamp to Selected (space-lamp.tsx,
+ * making-section.tsx). From words to their picture under them: `WORDS_UNDER`.
  */
-const MIND_AFTER = `max(0px, min(${ROW_GAP}, calc(${MIND_BAND} - 44vh + ${LABEL_H}px)))`
-/** On a phone the photograph (1000 × 1195) is the band: 119.5vw tall. */
-const MIND_AFTER_PHONE = `max(0px, min(${ROW_GAP_PHONE}, calc(119.5vw - 64vh + ${LABEL_H_PHONE}px)))`
+const WORDS_UNDER = "6vh"
+const MIND_PHOTO_H = `${+((100 * 1653) / 2400).toFixed(3)}vw`
+/**
+ * For Mind framed as For Space's lamp is (2026-11-30, the author's asking, to
+ * see how it looks): its words on the left, and right of them, from the
+ * page's middle, "1_CHESS SET" (the set on its board, cut to the lamp's
+ * daylight frame, 1171 × 1431 of the square's 1431, x 180 on,
+ * `cat-mind-set.avif`), exactly the lamp's size (`--u` as in space-lamp.tsx:
+ * 37.5 units wide, 45.833 tall). On a phone, as the lamp: the words over it,
+ * the picture 64% of the width from 18vw. `false` brings back the headline
+ * photograph across the page's width. The set's own dark: 35.92% over the
+ * pieces (they begin at 514 of 1431), 13.35% under the reflections (1240).
+ */
+const MIND_FRAMED = true
+const SET_DARK_TOP = 514 / 1431
+const SET_DARK_FOOT = (1431 - 1240) / 1431
+/**
+ * Later that morning (the author's asking): scaled to take the whole of the
+ * page's right half, as the lamp now does: the window from the page's middle
+ * to its right edge (`--mind-w`), the lamp's height (`--mind-h`), and the
+ * whole square (`cat-mind-set-sq.avif`) laid over it, cut to cover it: on a
+ * tall window a little of its sides (from 40% across), on a wide one a little
+ * of its top's dark (from 75% down). Where the set's pieces and its
+ * reflections' foot fall depends on that cut: `--mind-top`, `--mind-foot`.
+ * The For Body earrings stand under the lamp's middle (18.75 units right of
+ * the page's middle), aligned with it. On wide screens (later that day) the
+ * unit is never less than 1vw, so the window always reaches the right edge,
+ * and is never taller than 92% of the screen, as the lamp's.
+ */
+const SET_POS_X = 0.4
+const SET_POS_Y = 0.75
+const MIND_DARK_TOP = 323 / 1837
+const MIND_DARK_FOOT = (1837 - 1575) / 1837
+const BODY_DARK_TOP = 142 / 2560
+
 const BODY_BAND_VH = 56
 /** The pendant inside its band (60 before, without a band). */
 const BODY_IN_BAND_VH = 52
@@ -378,6 +413,43 @@ function CategoryLabel({
 }
 
 // Reusable hook: returns a value 0→1 as the element scrolls into the viewport center
+/**
+ * The rows' one way in (2026-11-30, the author's asking: For Body's earrings
+ * came in differently from the others). For Body faded and rose 30px, fully
+ * there only when its top was 30% down the screen, behind a 0.1s
+ * transition; For Mind fades only, as its top comes from `STANDALONE_FROM` to
+ * `STANDALONE_TO` of the screen, eased; For Space did not fade at all. Now all
+ * three come in as For Mind does: its strength alone, no movement, written
+ * from the scroll. (For Space's is in space-lamp.tsx, the same figures.)
+ */
+function useEntryFade(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let raf = 0
+    const paint = () => {
+      raf = 0
+      const vh = window.innerHeight
+      const top = el.getBoundingClientRect().top
+      const f = ease(Math.max(0, Math.min(1, (STANDALONE_FROM * vh - top) / ((STANDALONE_FROM - STANDALONE_TO) * vh))))
+      el.style.opacity = f.toFixed(3)
+    }
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+    paint()
+    window.addEventListener("scroll", kick, { passive: true })
+    window.addEventListener("resize", kick)
+    window.addEventListener("pageshow", kick)
+    return () => {
+      window.removeEventListener("scroll", kick)
+      window.removeEventListener("resize", kick)
+      window.removeEventListener("pageshow", kick)
+      cancelAnimationFrame(raf)
+    }
+  }, [ref])
+}
+
 function useScrollFadeIn(ref: React.RefObject<HTMLElement | null>) {
   const [progress, setProgress] = useState(0)
 
@@ -455,80 +527,63 @@ const WHITE_VEIL: React.CSSProperties = {
   willChange: "opacity",
 }
 
-// FOR SPACE row — its words, then the room in its white band, fading in
-function SpaceRow() {
-  const rowRef = useRef<HTMLDivElement>(null)
-  const [isMobile, setIsMobile] = useState(false)
-  const fadeProgress = useScrollFadeIn(rowRef as React.RefObject<HTMLElement>)
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768)
-    checkMobile()
-    window.addEventListener("resize", checkMobile)
-    return () => window.removeEventListener("resize", checkMobile)
-  }, [])
-
-  const bandVh = isMobile ? SPACE_PHONE_BAND_VH : SPACE_BAND_VH
-  const roomVh = isMobile ? SPACE_PHONE_ROOM_VH : SPACE_ROOM_VH
-  const roomW = roomVh * SPACE_ASPECT
-
-  return (
-    <div
-      ref={rowRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        paddingTop: isMobile ? ROW_GAP_PHONE : ROW_GAP,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        opacity: fadeProgress,
-        transform: `translateY(${(1 - fadeProgress) * 30}px)`,
-        transition: "opacity 0.1s, transform 0.1s",
-      }}
-    >
-      <div style={{ marginBottom: `${LABEL_GAP}px` }}>
-        <CategoryLabel title="For Space" align="center" href="/space" />
-      </div>
-      {/* The room, its sculpture's axis on the centre line, at the foot of
-          the band, white above its head. */}
-      <a href="/space" aria-label="For Space" style={{ ...BAND, ...BAND_LINK, height: `${bandVh}vh` }}>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: `calc(50% - ${+(SPACE_AXIS * roomW).toFixed(3)}vh)`,
-            height: `${roomVh}vh`,
-            width: `${+roomW.toFixed(3)}vh`,
-          }}
-        >
-          <Image
-            src="/images/cat-space.avif"
-            alt="For Space sculpture"
-            width={SPACE_W}
-            height={SPACE_H}
-            sizes={`${+roomW.toFixed(3)}vh`}
-            style={{ position: "absolute", inset: 0, height: "100%", width: "100%", maxWidth: "none", opacity: CATEGORY_IMAGE_OPACITY }}
-          />
-          {/* Its left edge, nearly white in the file, taken the rest of the
-              way into the band's white; its right is white in the file. */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: `${+(SPACE_EDGE_FADE * 100).toFixed(2)}%`,
-              background: "linear-gradient(to right, #fff, transparent)",
-              pointerEvents: "none",
-            }}
-          />
-        </div>
-      </a>
-    </div>
-  )
-}
-
 // FOR MIND — comes up out of the hero's dark with the scroll
-function MindRow() {
+//
+// `standalone` (2026-11-29): under the trial opening at /terra ("the ground",
+// `components/terra-hero.tsx`), which is one plain screen with no pin, so the
+// row is not pulled up over it and fades in as it comes up the screen on its
+// own: from its top at `STANDALONE_FROM` of the screen to `STANDALONE_TO`.
+// The homepage passes nothing and is exactly as before.
+const STANDALONE_FROM = 0.92
+const STANDALONE_TO = 0.5
+/**
+ * The pictures that stand on the page's own dark (2026-11-30, the author's
+ * asking: as they came in, a rectangle a shade darker than #202020 showed
+ * behind them). Their grounds are #202020 in the files, but the browser may
+ * draw a picture's dark a step off the page's. So each is laid over the
+ * page's colour with `lighten`: wherever the picture is darker than #202020,
+ * the page's own colour is shown, exactly; everything lighter (the pieces,
+ * the board, the earrings) is the picture's. The row carries the page's
+ * colour itself, since a fading row is drawn apart from the page and would
+ * otherwise have nothing under its picture to lighten against. (Softened
+ * edges were tried first, for a few minutes: they only blurred the rectangle.)
+ */
+const ON_DARK = `background:${DARK}`
+const LIGHTEN = "mix-blend-mode:lighten"
+
+const ROWS_CSS = `
+.row-words{padding:0 24px 0 ${TEXT_LEFT};position:relative;z-index:1}
+.row-head{display:inline-flex;flex-direction:column;text-decoration:none;cursor:pointer}
+.row-title{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:clamp(11px,2vw,20px);line-height:1;color:${WORDS_GREY}}
+.row-explore{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:clamp(${JULIUS_MIN}px,1vw,12px);line-height:1;color:${WORDS_GREY};margin-top:${EXPLORE_GAP}px}
+.row-line{margin:${MIND_LINE_GAP}px 0 0;font-family:${TEXT_FONT};font-weight:400;font-size:${TEXT_SIZE}px;line-height:1.5;letter-spacing:${TEXT_TRACK};color:${WORDS_GREY}}
+.row-line + .row-explore{margin-top:${EXPLORE_GAP}px}
+.mind-photo-link{display:block;text-decoration:none;cursor:pointer}
+.cat-sec{--sec-gap:${SECTION_GAP};--body-h:${BODY_PIC_H};--u:min(1.3333vw,2.1818vh);
+  --mind-w:50vw;--mind-h:calc(45.833 * var(--u));--mind-s:max(var(--mind-w), var(--mind-h));
+  --mind-top:calc((var(--mind-h) - var(--mind-s)) * ${SET_POS_Y} + var(--mind-s) * ${SET_DARK_TOP.toFixed(4)});
+  --mind-foot:${MIND_FRAMED ? `calc(var(--mind-h) - (var(--mind-h) - var(--mind-s)) * ${SET_POS_Y} - var(--mind-s) * ${(1 - SET_DARK_FOOT).toFixed(4)})` : `calc(${MIND_PHOTO_H} * ${MIND_DARK_FOOT.toFixed(4)})`}}
+.mind-row-f{${ON_DARK};display:flex;align-items:center;margin-top:calc(var(--sec-gap) - var(--mind-top))}
+.mind-row-f .row-words{flex:0 0 50%;box-sizing:border-box}
+.mind-pic{display:block;width:var(--mind-w);height:var(--mind-h);object-fit:cover;object-position:${SET_POS_X * 100}% ${SET_POS_Y * 100}%;opacity:${CATEGORY_IMAGE_OPACITY};${LIGHTEN}}
+.mind-photo{display:block;width:100%;height:auto;aspect-ratio:${MIND_PHOTO_ASPECT.toFixed(4)};opacity:${CATEGORY_IMAGE_OPACITY};
+  margin-top:calc(${WORDS_UNDER} - ${MIND_PHOTO_H} * ${MIND_DARK_TOP.toFixed(4)})}
+.body-row{display:flex;align-items:center;
+  margin-top:calc(var(--sec-gap) - var(--mind-foot) - var(--body-h) * ${BODY_DARK_TOP.toFixed(4)})}
+.body-row .row-words{flex:0 0 50%;box-sizing:border-box;padding-right:24px}
+.body-row{will-change:opacity;${ON_DARK}}
+.body-pic{display:block;height:${BODY_PIC_H};width:auto;aspect-ratio:${BODY_PIC_ASPECT.toFixed(4)};opacity:${CATEGORY_IMAGE_OPACITY};${LIGHTEN};
+  margin-left:calc(18.75 * var(--u) - var(--body-h) * ${(BODY_PIC_ASPECT / 2).toFixed(4)})}
+@media (max-width:767px){
+  .row-words{padding-left:${TEXT_LEFT_PHONE}}
+  .cat-sec{--sec-gap:${SECTION_GAP_PHONE};--body-h:${(42 / BODY_PIC_ASPECT).toFixed(3)}vw;--mind-w:64vw;--mind-h:${((64 * 1431) / 1171).toFixed(3)}vw}
+  .mind-row-f{display:block;margin-top:var(--sec-gap)}
+  .mind-pic{margin:calc(6vh - var(--mind-top)) 0 0 18vw}
+  .body-pic{margin-left:0}
+  .body-pic{height:auto;width:42vw}
+}
+`
+function MindRow({ standalone = false }: { standalone?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [isMobile, setIsMobile] = useState(false)
@@ -555,7 +610,12 @@ function MindRow() {
       raf = 0
       const top = el.getBoundingClientRect().top
       const way = (MIND_IN_VH * window.innerHeight) / 100
-      const f = heroUp.on ? 1 : ease(Math.max(0, Math.min(1, 1 - top / way)))
+      const vh = window.innerHeight
+      const f = standalone
+        ? ease(Math.max(0, Math.min(1, (STANDALONE_FROM * vh - top) / ((STANDALONE_FROM - STANDALONE_TO) * vh))))
+        : heroUp.on
+          ? 1
+          : ease(Math.max(0, Math.min(1, 1 - top / way)))
       if (Math.abs(f - shown) < 0.002) return
       shown = f
       content.style.opacity = f.toFixed(3)
@@ -574,7 +634,7 @@ function MindRow() {
       window.removeEventListener("pageshow", kick)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [standalone])
 
   return (
     /* One screen, and no longer pinned: the beat is played where the row
@@ -589,17 +649,16 @@ function MindRow() {
       ref={ref}
       style={{
         position: "relative",
-        // At least a screen rather than exactly one (2026-11-21): the band is
-        // sized to fit it (`MIND_BAND_MAX`), but should the words come out
-        // taller than `LABEL_H`, the row grows instead of cutting the band.
-        minHeight: "100vh",
+        // No height of its own since 2026-11-30: the photograph is the
+        // page's width and makes the row as tall as it is.
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-start",
         // Its words ROW_GAP down the screen, as far under the doors as each
         // row stands under the one before.
-        paddingTop: isMobile ? ROW_GAP_PHONE : ROW_GAP,
+        // The one distance between sections (2026-11-30, `SECTION_GAP`).
+        paddingTop: standalone ? (MIND_FRAMED ? 0 : "var(--sec-gap)") : isMobile ? ROW_GAP_PHONE : ROW_GAP,
       }}
     >
       {/* Not clickable until it has begun to appear. This row is pulled up
@@ -617,113 +676,81 @@ function MindRow() {
           pointerEvents: "none",
         }}
       >
-        {/* Centred by flex rather than by text-align, so the link is only as
-            wide as its two lines. Under text-align the <a> wrapped a block
-            that ran the full width of the page, and the whole band either
-            side of the words was a link too.
-
-            On a wide screen it is set 60px below where the flow puts it,
-            down onto the white at the top of the photograph, which leaves it
-            some 45px clear of the board on a laptop and more on anything
-            wider. Moved by `top` rather than by
-            changing the padding, so the photograph stays where it was and
-            the pair stays centred on the screen as it was drawn. The z-index
-            is what keeps the words visible: the photograph's opacity makes it
-            a layer of its own, painted after this one, and its white would
-            otherwise cover them.
-
-            Not on a phone. The mobile photograph is a closer crop and its
-            tallest gold piece stands almost to the top edge, straight under
-            the words: 60px down puts the arrow of "→ Explore" on its tip. */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            paddingBottom: `${LABEL_GAP}px`,
-          }}
-        >
-          <CategoryLabel title="For Mind" align="center" href="/mind" />
-        </div>
-        {/* The band: at least MIND_BAND_VH, and on a wide screen growing with
-            the photograph (`MIND_BAND`), the photograph across it, centred in
-            its white (2026-11-21). On a phone the photograph is the band. */}
-        <a href="/mind" aria-label="For Mind" style={{ ...BAND, ...BAND_LINK, minHeight: isMobile ? 0 : MIND_BAND }}>
-          {/* One <picture> for both screens, the browser choosing the file
-              (2026-11-20, the audit). Until then the page chose it in script:
-              the server sent the computer's photograph, and a phone swapped it
-              for its own once the script ran, so a phone downloaded both, 1.1MB,
-              each marked to come before everything else. The section sits under
-              the doors, so neither needs to jump the queue any more. The phone's
-              file was re-encoded the same day, 645KB to 376KB. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/* The computer's photograph at `MIND_PHOTO_W`, the phone's at the
-              page's width, by a media query rather than `isMobile`, so the
-              first paint already has the right one. */}
-          <style>{`.mind-photo{width:${MIND_PHOTO_W}}@media (max-width:767px){.mind-photo{width:100%}}`}</style>
-          <picture style={{ display: "block", width: "100%" }}>
-            <source media="(max-width: 767px)" srcSet="/images/cat-mind-mobile.jpg?v=4" width={1000} height={1195} />
-            <img
-              src="/images/cat-mind.jpg"
-              alt="Chess set — For Mind"
-              width={2968}
-              height={900}
-              decoding="async"
-              className="mind-photo"
-              style={{ height: "auto", display: "block", margin: "0 auto", opacity: CATEGORY_IMAGE_OPACITY }}
-            />
-          </picture>
-        </a>
+        {/* Its words on the left (2026-11-30, the author's mock-up): "For
+            Mind", the statement in Manrope, "→ Explore", one link only as
+            wide as its lines; under them the photograph, the page's width, a
+            link too. The rows' stylesheet (`ROWS_CSS`) is set here, once,
+            for all three rows. */}
+        <style>{ROWS_CSS}</style>
+        {MIND_FRAMED ? (
+          <div className="mind-row-f">
+            <div className="row-words">
+              <a href="/mind" className="row-head">
+                <span className="row-title">For Mind</span>
+                <span className="row-line">{MIND_LINE}</span>
+                <span className="row-explore">&rarr; Explore</span>
+              </a>
+            </div>
+            <a href="/mind" aria-label="For Mind" style={BAND_LINK}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/cat-mind-set-sq.avif"
+                alt="Chess Set on its board — For Mind"
+                width={1400}
+                height={1400}
+                decoding="async"
+                className="mind-pic"
+              />
+            </a>
+          </div>
+        ) : (
+          <>
+            <div className="row-words">
+              <a href="/mind" className="row-head">
+                <span className="row-title">For Mind</span>
+                <span className="row-line">{MIND_LINE}</span>
+                <span className="row-explore">&rarr; Explore</span>
+              </a>
+            </div>
+            <a href="/mind" aria-label="For Mind" className="mind-photo-link">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/chess-set/headline-2400.avif"
+                alt="Chess Set — For Mind"
+                width={2400}
+                height={1653}
+                decoding="async"
+                className="mind-photo"
+              />
+            </a>
+          </>
+        )}
       </div>
     </div>
   )
 }
 
-// FOR BODY — its words, then the pendant in its white band, fading in
+// FOR BODY — its words on the left, the earrings right of them, fading in
 function BodyRow() {
   const ref = useRef<HTMLDivElement>(null)
-  const fade = useScrollFadeIn(ref as React.RefObject<HTMLElement>)
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768)
-    check()
-    window.addEventListener("resize", check)
-    return () => window.removeEventListener("resize", check)
-  }, [])
-
-  const bandVh = isMobile ? BODY_PHONE_BAND_VH : BODY_BAND_VH
-  const pendantVh = isMobile ? BODY_PHONE_IN_BAND_VH : BODY_IN_BAND_VH
-
+  useEntryFade(ref)
   return (
-    <div
-      ref={ref}
-      style={{
-        paddingTop: isMobile ? MIND_AFTER_PHONE : MIND_AFTER,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        opacity: fade,
-        transform: `translateY(${(1 - fade) * 30}px)`,
-        transition: "opacity 0.1s, transform 0.1s",
-      }}
-    >
-      <div style={{ marginBottom: `${LABEL_GAP}px` }}>
-        <CategoryLabel title="For Body" align="center" href="/body" />
+    <div ref={ref} className="body-row" style={{ opacity: 0 }}>
+      <div className="row-words">
+        <a href="/body" className="row-head">
+          <span className="row-title">For Body</span>
+          <span className="row-explore">&rarr; Explore</span>
+        </a>
       </div>
-      <a href="/body" aria-label="For Body" style={{ ...BAND, ...BAND_LINK, height: `${bandVh}vh` }}>
-        <Image
-          src="/images/cat-body.jpg"
-          alt="Body sculpture — For Body"
-          width={1026}
-          height={1868}
-          style={{ display: "block", width: "auto", height: `${pendantVh}vh`, opacity: CATEGORY_IMAGE_OPACITY }}
-        />
+      <a href="/body" aria-label="For Body" style={BAND_LINK}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/cat-body-seeds.avif" alt="Seed earrings — For Body" width={1100} height={1310} decoding="async" className="body-pic" />
       </a>
     </div>
   )
 }
 
-export function CategoriesSection() {
+export function CategoriesSection({ standalone = false }: { standalone?: boolean } = {}) {
   return (
     /**
      * Pulled up by one screen, deliberately.
@@ -740,10 +767,10 @@ export function CategoriesSection() {
      * washed white, against this section's own white, so nothing of it is ever
      * seen leaving and the two beats read as one dissolve.
      */
-    <section style={{ background: DARK, width: "100%", marginTop: "-100vh" }}>
-      <MindRow />
+    <section className="cat-sec" style={{ background: DARK, width: "100%", marginTop: standalone ? 0 : "-100vh" }}>
+      <MindRow standalone={standalone} />
       <BodyRow />
-      <SpaceRow />
+      <SpaceLamp />
     </section>
   )
 }

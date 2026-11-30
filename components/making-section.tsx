@@ -4,6 +4,8 @@ import SCENE from "@/lib/making-scene.json"
 import { MakingDrawing } from "@/components/making-drawing"
 import { MakingSun } from "@/components/making-sun"
 import { MakingSea } from "@/components/making-sea"
+import { MAKING_LINES } from "@/lib/making-words"
+import { SECTION_GAP, SECTION_GAP_PHONE } from "@/lib/layout"
 
 /**
  * MAKING — laid out after the author's Figma frame "Making" of 2026-11-17
@@ -169,13 +171,7 @@ const WORDS_TOP =
  * them, standing where the three stood (the same first cap top, the same
  * pitch); the lines under the first go down with them.
  */
-const LINES = [
-  "Pandov pieces are born from",
-  "reimagining reclaimed objects,",
-  "treating found natural forms,",
-  "and an endless sea of drawings",
-  "brought to life through technology.",
-]
+const LINES = MAKING_LINES
 
 /**
  * The phone (2026-11-18, the author's brief: "let's make this version of
@@ -217,12 +213,16 @@ const AIR = 120
 
 const ALT = "A white vase in a burnt trunk — the making process"
 
+/** Where the dark wood begins, frame units: the homepage shows the frame from here down (`woodOnly`). */
+const WOOD_CUT = WOOD.y
+
 /** The drawn figures' grey on the homepage's dark, under the words' #888. */
 const DRAWING_INK = "#5e5e5e"
 
-export function MakingSection() {
+export function MakingSection({ woodOnly = false }: { woodOnly?: boolean } = {}) {
   return (
     <section
+      className={woodOnly ? "mk-wood-only" : undefined}
       data-grain-click
       style={{
         position: "relative",
@@ -234,6 +234,7 @@ export function MakingSection() {
     >
       {/* The phone's heading and words, centred over the picture, as For
           Space's (none on a computer, where they stand on the picture). */}
+      {!woodOnly && (
       <div className="mk-phone-words">
         <a href={MAKING_HREF} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: `${EXPLORE_GAP_PX}px`, textDecoration: "none" }}>
           <span style={{ fontFamily: JULIUS, textTransform: "uppercase", letterSpacing: TRACK, fontSize: `clamp(${JULIUS_MIN}px, 2vw, 20px)`, lineHeight: 1, color: "#888" }}>
@@ -263,10 +264,12 @@ export function MakingSection() {
           ))}
         </p>
       </div>
+      )}
 
       {/* The composition: the page's width up to MAX_ASPECT of the screen's
           height, in the middle; on a phone the same frame, larger, seen
           through a window as wide as the phone (`P_CROP`). */}
+      <div className={woodOnly ? "mk-cut" : undefined}>
       <div className="mk-comp">
         {/* Past the frame on a very wide screen: the plank's ends beside their
             mirrors, and the dark wood mirrored, either side. */}
@@ -287,13 +290,15 @@ export function MakingSection() {
         <div aria-hidden className="mk-dark" />
 
         {/* The sun, then the sea, behind the trunk. */}
-        <MakingSun className="mk-sun" />
-        <MakingSea className="mk-sea" />
+        {!woodOnly && <MakingSun className="mk-sun" />}
+        {!woodOnly && <MakingSea className="mk-sea" />}
 
         {/* The trunk and the plank, cut out: its box is the gold motes' too. */}
-        <div className="mk-trunk">
-          <Image src="/images/home/making-trunk.webp" alt={ALT} fill sizes="(max-width: 767px) 240vw, 100vw" style={{ objectFit: "fill" }} />
-        </div>
+        {!woodOnly && (
+          <div className="mk-trunk">
+            <Image src="/images/home/making-trunk.webp" alt={ALT} fill sizes="(max-width: 767px) 240vw, 100vw" style={{ objectFit: "fill" }} />
+          </div>
+        )}
 
         {/* The dark wood under the plank, with the eye on it. */}
         <div aria-hidden className="mk-wood">
@@ -305,6 +310,8 @@ export function MakingSection() {
           <MakingDrawing />
         </div>
 
+        {!woodOnly && (
+          <>
         {/* The words: the heading over CREATOR1's lines, the three lines under
             them, the drawn lines halfway between. */}
         <a
@@ -361,7 +368,10 @@ export function MakingSection() {
             ))}
           </div>
         </div>
+          </>
+        )}
 
+      </div>
       </div>
 
       <style>{`
@@ -394,6 +404,23 @@ export function MakingSection() {
           /* the band, the sea and the dark wood across the window, not the frame's middle */
           .mk-dark { left: ${pctX(P_CROP.x)}; width: ${pctX(P_CROP.w)}; }
           .mk-sea { left: ${pctX(P_CROP.x)} !important; width: ${pctX(P_CROP.w)} !important; }
+        }
+        /* Only the dark wood (2026-11-30, the author's asking): Making's
+           scene (the trunk, the sun, the sea, the words) is gone from the
+           homepage, its words set with the lamp (space-lamp.tsx), and the
+           wood is kept as it was, cut out of the frame from its top
+           (WOOD_CUT) down. */
+        /* Its edges softened into the dark (2026-11-30): cut out of the scene, the strip's top and foot showed as
+           faint lines across the page. And under it, the homepage's one distance to Selected's title (37px into
+           its section). */
+        .mk-wood-only { padding-bottom: calc(${SECTION_GAP} - 37px); }
+        .mk-cut { -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+        .mk-cut { display: flow-root; overflow: clip; height: calc(${BOX_VW} * ${+((FH - WOOD_CUT) / FW).toFixed(5)}); }
+        .mk-cut .mk-comp { margin: calc(${BOX_VW} * ${-(+(WOOD_CUT / FW).toFixed(5))}) auto 0; }
+        @media (max-width: 767px) {
+          .mk-wood-only { padding-bottom: calc(${SECTION_GAP_PHONE} - 37px); }
+          .mk-cut { height: calc(100vw * ${+((FH - WOOD_CUT) / P_CROP.w).toFixed(5)}); }
+          .mk-cut .mk-comp { margin: calc(100vw * ${-(+(WOOD_CUT / P_CROP.w).toFixed(5))}) 0 0 ${P_COMP_LEFT}; }
         }
       `}</style>
     </section>

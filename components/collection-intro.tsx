@@ -56,8 +56,15 @@ export function CollectionIntro({
   )
 }
 
+/**
+ * Mind's statement. Since 2026-11-30 (the author's asking) it stands on the
+ * homepage under "For Mind" (`categories-section.tsx`) and no longer heads
+ * the Mind page, which opens straight on the paragraph. It is kept at the
+ * head of the page's description for search and sharing (`app/mind/page.tsx`).
+ */
+export const MIND_LINE = "Objects that invite curiosity."
+
 export const MIND_INTRO = [
-  ["Objects that invite curiosity."],
   ["Not every object needs to solve a problem.", "Some exist to slow us down.", "To ask questions.", "To reward attention."],
 ]
 

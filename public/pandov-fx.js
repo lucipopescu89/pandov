@@ -50,8 +50,16 @@
   const moteR = () => PHONE.matches ? rnd(.25, .55) : rnd(.3, 1.1);
   const moteA = () => PHONE.matches ? rnd(.14, .3) : rnd(.22, .6);
   const LIFT = () => PHONE.matches ? .35 : 1; // how far the flare near a planet lifts a mote
+  // The homepage with the doors is kept whole at /homepage-vechi since
+  // 2026-11-29, when "the ground" (components/terra-hero.tsx) became the
+  // homepage's opening. What below was drawn for the doors (the dust round
+  // Presence and in the top band, the O's of "We Open The Doors Of
+  // Perception", the two lines that dim) looks for them there, and no longer
+  // on the homepage, which has none of them: there the two lines' search
+  // would read the whole page every 150 ms for nothing.
+  const DOORS_PAGE = '/homepage-vechi';
 
-  // ======================= GLOBAL + HOMEPAGE =======================
+  // ======================= GLOBAL + THE DOORS (/homepage-vechi, see DOORS_PAGE) =======================
   function installHome() {
     const cfg = { react: .09, G: 110, soft: 38, range: 150, boost: 1.7, side: .32 };
     const css = `
@@ -182,7 +190,7 @@ text.pfx-r{translate:none}
       // cleared every frame on every page is a full-screen layer the phone
       // repaints for nothing (2026-11-12, an iPhone 8 stuttering on /body/satori).
       if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; }
-      const img = location.pathname === '/' ? document.querySelector('.presence-img') : null;
+      const img = location.pathname === DOORS_PAGE ? document.querySelector('.presence-img') : null;
       const sticky = img && heroOf(img);
       if (sticky) dirty = true;
       if (!sticky) { alpha = 0; seeded = false; gap = null; latched = false; txtPeak = false; topSeeded = false; topAlpha = 0; txtEl = null; return; }
@@ -344,7 +352,7 @@ text.pfx-r{translate:none}
     };
   }
 
-  // ======================= HOMEPAGE: the two lines dim to half =======================
+  // ======================= THE DOORS (/homepage-vechi): the two lines dim to half =======================
   function installDim() {
     const st = document.createElement('style');
     // a filter, not opacity: the hero drives the lines' own opacity
@@ -361,7 +369,7 @@ text.pfx-r{translate:none}
     const state = new Map();
     const effOp = el => { let e = el, v = 1; while (e && e !== document.body) { v *= parseFloat(getComputedStyle(e).opacity); e = e.parentElement; } return v; };
     const iv = setInterval(() => {
-      if (location.pathname !== '/') return;
+      if (location.pathname !== DOORS_PAGE) return;
       KEYS.forEach(k => {
         const el = find(k); if (!el) return;
         el.classList.add('pfx-dimable');

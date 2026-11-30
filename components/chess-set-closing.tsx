@@ -28,8 +28,22 @@ import { TEXT_SIZE, TEXT_TRACK, TRACK } from "@/lib/type"
  * the button is Julius, as ORDER is.
  */
 
-const MAKING =
-  "Each piece is 3D printed directly in metal (steel, titanium) or lost-wax cast (brass, bronze, silver, gold), depending on the commission. A bespoke board can be crafted to match the edition."
+/*
+ * The making, set in editorial rows (2026-11-30, the author's asking): each
+ * row a thought, broken where the sentence breaks, not where the measure runs
+ * out. The way it is made (printed in metal, or cast), then for whom, then
+ * the board, a little apart, being another thing. A row is a list of parts:
+ * on a computer they stand on one line; on a narrow screen, where the longest
+ * row would wrap anywhere, each part takes its own line, so the breaks stay
+ * chosen there too. Each part ends in its space, so the words read and copy
+ * as one sentence.
+ */
+const MAKING: { parts: string[]; apart?: boolean }[] = [
+  { parts: ["Each piece is 3D printed directly ", "in metal (steel, titanium) "] },
+  { parts: ["or lost-wax cast ", "(brass, bronze, silver, gold), "] },
+  { parts: ["depending on the commission. "] },
+  { parts: ["A bespoke board can be crafted ", "to match the edition."], apart: true },
+]
 const TERMS = "Made to order. Price on request."
 
 /** The paragraph's grey on white, a step darker than the page's #888 so 12px reads easily. */
@@ -46,7 +60,17 @@ const enquire = `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent("Enquiry: C
 export function ChessSetClosing() {
   return (
     <div className="cs-close">
-      <p className="cs-close-making">{MAKING}</p>
+      <p className="cs-close-making">
+        {MAKING.map((row, i) => (
+          <span key={i} className={`cs-row${row.apart ? " cs-row-apart" : ""}`}>
+            {row.parts.map((part, j) => (
+              <span key={j} className="cs-part">
+                {part}
+              </span>
+            ))}
+          </span>
+        ))}
+      </p>
       <p className="cs-close-terms">{TERMS}</p>
       <a className="cs-close-enquire" href={enquire}>
         <span>Enquire</span>
@@ -56,7 +80,7 @@ export function ChessSetClosing() {
         /* Under the six dots, with room enough that it reads as the page's
            close and not as a caption to the pair above it. */
         .cs-close {
-          max-width: 460px;
+          max-width: 480px; /* the longest row, about 430px, on one line */
           margin: 120px auto 0;
           padding: 0 24px;
           box-sizing: content-box;
@@ -75,6 +99,13 @@ export function ChessSetClosing() {
           line-height: 1.8;
         }
         .cs-close-making { color: ${TEXT}; }
+        /* a row to a line; the board's a little apart, half a line */
+        .cs-row { display: block; }
+        .cs-row-apart { margin-top: 0.9em; }
+        /* a narrow screen: each part of a row on its own line */
+        @media (max-width: 520px) {
+          .cs-part { display: block; }
+        }
         .cs-close-terms { margin-top: 28px; color: ${INK}; }
         .cs-close-enquire {
           display: flex;
