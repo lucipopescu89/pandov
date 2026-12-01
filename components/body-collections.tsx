@@ -2,11 +2,13 @@ import Link from "next/link"
 import { BODY_PIECES, SATORI_PIECE, type BodyPiece } from "@/lib/body-collections"
 import { BODY_INTRO } from "@/components/collection-intro"
 import { BodyWipGallery } from "@/components/body-wip-gallery"
+import { TEXT_FONT, TEXT_SIZE, TEXT_TRACK } from "@/lib/type"
 import {
   CollectionName,
   CollectionPage,
   Heart,
   LIST_SPACE,
+  NOTE_TO_NAME,
   SPACE,
   WorkInProgress,
 } from "@/components/collection-page"
@@ -44,6 +46,17 @@ const EMPEROR_FOOT_INSET = 20
 /** The pieces under the rule, work in progress, are drawn faint, as if not yet active (2026-11-12, the author's asking: 50%, then 35%; then 30%, 20% and 10% for the gallery's side pieces on 2026-11-17). */
 const WIP_PIECE_OPACITY = 0.1
 
+/**
+ * 2026-12-01 (the author's asking: the gallery further under the rule, at
+ * 140%, and less room between it and the bottom menu). The rule to the
+ * piece's name, px (it was the list's `mark + name`, 64), and the gallery's
+ * metal to the bottom menu (it was the page's `SPACE.end`, 426; the menu
+ * keeps its own 80 above it).
+ */
+/** The note to the gallery's first name: the note's own, since the rule went above it (2026-12-01). */
+const WIP_NAME_TOP = NOTE_TO_NAME
+const BODY_END = 200
+
 const PIECE_AREA = 235
 const PIECE_MAX_H = 320
 const PIECE_MAX_W = 300
@@ -59,14 +72,61 @@ function sizeOf(piece: BodyPiece): number {
   return (h * fit * (piece.scale ?? 1)) / inkH
 }
 
+/**
+ * Each finished collection's words, under its name (2026-12-01, the author's
+ * asking: the page felt bare). Set in editorial rows, as the Chess Set's
+ * closing words are (`chess-set-closing.tsx`): each row a thought, broken
+ * where the sentence breaks, not where the measure runs out. A row is a list
+ * of parts: on one line on a computer; on a narrow screen each part takes its
+ * own line, so the breaks stay chosen there too. Each part ends in its space,
+ * so the words read and copy as one sentence.
+ */
+const SECOND_WIND_WORDS = [
+  ["The Second Wind collection ", "serves as a reminder "],
+  ["of the resilience and determination "],
+  ["that empower you to persevere ", "even when exhausted."],
+]
+const SATORI_WORDS = [
+  ["The Satori collection explores "],
+  ["the quiet shift ", "from inward stillness "],
+  ["to sudden clarity."],
+]
+/** The name to its words, px; the words to the picture keep the frame's `SPACE.picture`. */
+const WORDS_TOP = 28
+
+const WORDS_CSS = [
+  `.bc-words{margin:${WORDS_TOP}px 0 0;max-width:440px;font-family:${TEXT_FONT};font-weight:400;` +
+    `font-size:${TEXT_SIZE}px;letter-spacing:${TEXT_TRACK};line-height:1.8;text-align:center;color:#888888}`,
+  `.bc-row{display:block}`,
+  `@media (max-width:520px){.bc-part{display:block}}`,
+].join("\n")
+
+function CollectionWords({ rows }: { rows: string[][] }) {
+  return (
+    <p className="bc-words">
+      {rows.map((parts, i) => (
+        <span key={i} className="bc-row">
+          {parts.map((part, j) => (
+            <span key={j} className="bc-part">
+              {part}
+            </span>
+          ))}
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export function BodyCollections() {
   return (
-    <CollectionPage theme="dark" intro={BODY_INTRO} activeLabel="body">
+    <CollectionPage theme="dark" intro={BODY_INTRO} activeLabel="body" end={BODY_END}>
+      <style>{WORDS_CSS}</style>
       {/* ── Second Wind, under the diamond that beats ── */}
       <Heart />
       <CollectionName theme="dark" href="/body/second-wind" style={{ marginTop: SPACE.name }}>
         Second Wind
       </CollectionName>
+      <CollectionWords rows={SECOND_WIND_WORDS} />
       <Link
         href="/body/second-wind"
         aria-label="Second Wind collection"
@@ -90,6 +150,7 @@ export function BodyCollections() {
       <CollectionName theme="dark" href="/body/satori" style={{ marginTop: SPACE.name }}>
         Satori
       </CollectionName>
+      <CollectionWords rows={SATORI_WORDS} />
       {(() => {
         const k = sizeOf(SATORI_PIECE)
         const pad = SATORI_PIECE.pad * k
@@ -142,7 +203,7 @@ export function BodyCollections() {
             ))}
             stageH={Math.max(...sized.map((s) => s.metalH))}
             sideOpacity={WIP_PIECE_OPACITY}
-            nameTop={LIST_SPACE.mark + LIST_SPACE.name}
+            nameTop={WIP_NAME_TOP}
             stageTop={LIST_SPACE.piece}
           />
         )

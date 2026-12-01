@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { JULIUS, JULIUS_MIN, TEXT_FONT, TEXT_MIN, TEXT_TRACK, TRACK, TRACK_BACK } from "@/lib/type"
+import { JULIUS, JULIUS_MIN, TEXT_FONT, TEXT_MIN, TEXT_TRACK, TITLE_SIZE, TRACK, TRACK_BACK } from "@/lib/type"
+import { TEXT_RIGHT } from "@/lib/layout"
 
 /**
  * SELECTED — laid out after the author's Figma frame "Selected" of
@@ -240,7 +241,7 @@ function SelectedPhone() {
             fontFamily: JULIUS,
             textTransform: "uppercase",
             letterSpacing: TRACK,
-            fontSize: `${JULIUS_MIN}px`,
+            fontSize: TITLE_SIZE,
             lineHeight: 1,
             color: "#888",
             margin: 0,
@@ -375,7 +376,9 @@ export function SelectedSection() {
             position: "absolute",
             left: 0,
             top: pctY(HEADING_TOP),
-            right: MIRROR_RIGHT,
+            // On the site's right line (`TEXT_RIGHT`, a third in) since 2026-11-30, the cleanup;
+            // until then on the mirror of the old Making line (`MIRROR_RIGHT`), on no line of its own.
+            right: TEXT_RIGHT,
             textAlign: "right",
             opacity: fade,
             transform: `translateY(${(1 - fade) * 30}px)`,
@@ -387,7 +390,7 @@ export function SelectedSection() {
               fontFamily: JULIUS,
               textTransform: "uppercase",
               letterSpacing: TRACK,
-              fontSize: `clamp(${JULIUS_MIN}px, ${vw(HEADING_PX)}, 32px)`,
+              fontSize: TITLE_SIZE,
               lineHeight: 1,
               color: "#888",
               margin: `0 ${TRACK_BACK} 0 0`,

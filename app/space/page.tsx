@@ -1,11 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
-import { SPACE_INTRO, introText } from "@/components/collection-intro"
+import { SPACE_INTRO, SPACE_LINE, introText } from "@/components/collection-intro"
 import { CollectionName, CollectionPage, Heart, SPACE } from "@/components/collection-page"
+import { StudiesGallery, STUDIES_END } from "@/components/studies-gallery"
+import { SPACE_STUDIES } from "@/lib/studies"
 
 export const metadata = {
   title: "Space — PANDOV",
-  description: introText(SPACE_INTRO),
+  // The statement leads the description still, though the page no longer shows it (2026-12-01).
+  description: introText([[SPACE_LINE], ...SPACE_INTRO]),
 }
 
 /**
@@ -21,7 +24,7 @@ export default function SpacePage() {
     <>
       {/* The page's title for Google and screen readers, not drawn (2026-11-20, the audit). */}
       <h1 className="sr-only">Space — lighting and interior objects by Pandov</h1>
-      <CollectionPage theme="dark" intro={SPACE_INTRO}>
+      <CollectionPage theme="dark" intro={SPACE_INTRO} end={STUDIES_END}>
         <Heart />
         <CollectionName theme="dark" href="/space/heavy-light" style={{ marginTop: SPACE.name }}>
           Heavy Light
@@ -36,6 +39,8 @@ export default function SpacePage() {
             priority
           />
         </Link>
+        {/* The studies, under the note and the rule, in the gallery Body's work in progress has (2026-12-01). */}
+        <StudiesGallery theme="dark" page="space" studies={SPACE_STUDIES} noun="a study" />
       </CollectionPage>
     </>
   )

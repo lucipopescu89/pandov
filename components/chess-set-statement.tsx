@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 import { RING_CLASS, type Radiant } from "@/lib/radiant"
 import { STILL_MEDIA, still } from "@/lib/still"
 import { TEXT_SIZE, TEXT_TRACK } from "@/lib/type"
+import { TEXT_LEFT } from "@/lib/layout"
 
 /**
  * Seconds the light takes to cross the ornament, from the innermost contour to
@@ -304,17 +305,18 @@ export function ChessSetStatement({ radiant, rosette }: { radiant: Radiant; rose
              past the drawing at most, well inside this. */
           padding: 80px 0 80px;
         }
+        /* The words on the site's left line (TEXT_LEFT, 2026-11-30, the
+           cleanup: they stood 68px in on a laptop until then), the ornament
+           centred in what is left to their right, shrinking if it must so it
+           never comes closer to the words than 64px. */
         .statement-inner {
-          max-width: 1400px;
-          margin: 0 auto;
-          padding: 0 48px;
+          padding: 0 48px 0 ${TEXT_LEFT};
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 80px;
+          gap: 64px;
         }
         .statement-text {
-          flex: 0 1 420px;
+          flex: 0 0 auto;
         }
         /* Manrope since 2026-11-23 (the author's asking; Julius, uppercase,
            until then), at the site's one size and tracking, in Body's grey
@@ -343,7 +345,8 @@ export function ChessSetStatement({ radiant, rosette }: { radiant: Radiant; rose
         .statement-ornament {
           position: relative;
           flex: 0 0 auto;
-          width: clamp(300px, 38vw, 560px);
+          margin: 0 auto;
+          width: min(clamp(300px, 38vw, 560px), calc(100vw - ${TEXT_LEFT} - 272px - 64px - 48px));
           aspect-ratio: 1 / 1;
           /* How much of its gap a lit contour takes: NEAR while the page is
              still, driven up from the scroll loop below. It is written here,

@@ -62,9 +62,14 @@ function css(sideOpacity: number) {
     // earrings, 354) clearing its neighbours. Between phone and computer the
     // row closes up and draws a fifth smaller; a phone, smaller still, with the
     // side pieces coming in from the screen's edges.
-    `.bg-stage{--slot:400px;--gs:1}`,
-    `@media (max-width:1023px){.bg-stage{--slot:34vw;--gs:0.8}}`,
-    `@media (max-width:767px){.bg-stage{--slot:58vw;--gs:0.76}}`,
+    // 2026-12-01 (the author's asking): the row drawn at 140% on a computer
+    // (it was 1, slot 400px), the slot widened with it, never past 40% of the
+    // window so a laptop still shows the two side pieces; between phone and
+    // computer a little larger too. A phone a tenth larger only: its middle
+    // piece already came near the screen's edges.
+    `.bg-stage{--slot:min(560px,40vw);--gs:1.4}`,
+    `@media (max-width:1023px){.bg-stage{--slot:44vw;--gs:1.1}}`,
+    `@media (max-width:767px){.bg-stage{--slot:58vw;--gs:0.84}}`,
     `.bg-item{position:absolute;left:50%;top:50%;display:block;opacity:0;pointer-events:none;` +
       `transition:transform ${SLIDE_MS}ms ${EASE},opacity ${SLIDE_MS}ms ${EASE};will-change:transform,opacity}`,
     `.bg-item[data-pos="0"]{opacity:1;z-index:2}`,
@@ -180,6 +185,8 @@ export function BodyWipGallery({ items, names, stageH, sideOpacity, nameTop, sta
               width={it.w}
               height={it.h}
               decoding="async"
+              // Under the fold on every page it is on: fetched as the page nears it (2026-12-01).
+              loading="lazy"
               draggable={false}
               className="bg-item"
               data-pos={pos}

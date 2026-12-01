@@ -1,4 +1,12 @@
 /*
+ * Back since 2026-12-01, on a computer only (the author's asking: "the
+ * inertia on scroll, put it back on the desktop version"). It runs only
+ * where the pointer hovers and points finely (a mouse); phones and tablets
+ * never reach it, and a trackpad is still left to its own momentum. Since
+ * 2026-11-23 the Chess Set no longer carries its own wheel, so the glide is
+ * the same there as everywhere; the old homepage's doors (/homepage-vechi)
+ * still take the wheel themselves, and the glide steps aside for them.
+ *
  * Pandov — a calm, subtle inertia on the wheel (2026-11-03, the author's
  * asking: "a little inertia on every scroll up or down, fluid, calm, subtle").
  *
@@ -66,6 +74,8 @@
   window.__pandovGlideFeel = { hz: OMEGA, carry: CARRY }
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)")
+  // A computer only (2026-12-01): a pointer that hovers and points finely.
+  var desktop = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)")
 
   var target = 0 // where the page is heading
   var pos = 0 // where the glide last put it (sub-pixel)
@@ -152,6 +162,7 @@
     window.__pandovGlideWheel = { dy: e.deltaY, dx: e.deltaX, mode: e.deltaMode, cancelable: e.cancelable }
     if (e.defaultPrevented) return note("site", stop()) // the site's own choreography
     if (!e.cancelable || e.ctrlKey || (reduce && reduce.matches)) return note("browser", stop())
+    if (desktop && !desktop.matches) return note("browser", stop())
     if (looksLikeTrackpad(e) || insideScroller(e.target)) return note("browser", stop())
     e.preventDefault()
     note("glide")

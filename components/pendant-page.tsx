@@ -5,7 +5,7 @@ import { PendantGallery } from "@/components/pendant-gallery"
 import { PendantChoice, PendantMade, PendantOrder } from "@/components/pendant-order"
 import { CORD, MADE, SECOND_WIND, STUDIO_EMAIL, moreFrom, type Pendant } from "@/lib/second-wind"
 import { u } from "@/lib/canvas-length"
-import { JULIUS_MIN, TEXT_MIN, TEXT_TRACK, TRACK } from "@/lib/type"
+import { JULIUS_MIN, TEXT_MIN, TEXT_TRACK, TITLE_SIZE, TRACK } from "@/lib/type"
 
 /*
  * Text that is read is in Manrope 400 (`var(--font-text)`, loaded once in the
@@ -31,7 +31,7 @@ const RULE = "#343230"
  * 2026-09-25: 20px on a computer, down to 11px on a phone. The design had it
  * at 44px; for a few hours before this it was the top menu's 12px.
  */
-const NAME_SIZE = "clamp(11px, 2vw, 20px)"
+const NAME_SIZE = TITLE_SIZE
 
 /** A size that follows the canvas down to a floor, for type that must stay legible. */
 const fit = (n: number, floor: number) => `clamp(${floor}px, ${((n / 1920) * 100).toFixed(4)}vw, ${n}px)`

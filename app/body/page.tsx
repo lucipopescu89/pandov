@@ -1,9 +1,10 @@
 import { BodyCollections } from "@/components/body-collections"
-import { BODY_INTRO, introText } from "@/components/collection-intro"
+import { BODY_INTRO, BODY_LINE, introText } from "@/components/collection-intro"
 
 export const metadata = {
   title: "Body — PANDOV",
-  description: introText(BODY_INTRO),
+  // The statement leads the description still, though the page no longer shows it (2026-12-01).
+  description: introText([[BODY_LINE], ...BODY_INTRO]),
 }
 
 export default function BodyPage() {

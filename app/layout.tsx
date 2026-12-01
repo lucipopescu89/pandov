@@ -73,11 +73,11 @@ export default function RootLayout({
             homepage's Making photograph (2026-10-30, the author's asking).
             Delete this line and it is gone. See public/pandov-grain.js. */}
         <Script src="/pandov-grain.js" strategy="afterInteractive" />
-        {/* No longer loaded since 2026-11-22 (the author's asking: nothing may
-            hold or carry the scroll): the glide after each turn of the wheel,
-            which took the scroll from the browser. Its line, to bring it back:
-              <Script src="/pandov-glide.js" strategy="afterInteractive" />
-            The file is left in public/, unused. */}
+        {/* The calm inertia on the mouse wheel, back since 2026-12-01 on a
+            computer only (the author's asking; it was off from 2026-11-22).
+            Phones, tablets and trackpads keep the browser's own scroll.
+            Delete this line and it is gone. See public/pandov-glide.js. */}
+        <Script src="/pandov-glide.js" strategy="afterInteractive" />
         {/* The #202020 test of 2026-11-20 (public/pandov-dark-test.js, local
             addresses only) is no longer loaded (2026-11-21): the author decided
             that day, and on 127.0.0.1 it kept repainting what is now dark on

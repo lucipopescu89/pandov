@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
-import { JULIUS, TEXT_FONT, TEXT_TRACK, TRACK } from "@/lib/type"
+import { JULIUS, TEXT_FONT, TEXT_TRACK, TITLE_SIZE, TRACK } from "@/lib/type"
 import { Navigation } from "@/components/navigation"
 import { BodyFooter } from "@/components/body-footer"
 import { CollectionIntro, INTRO_FONT_SIZE } from "@/components/collection-intro"
@@ -38,7 +38,8 @@ const COLORS: Record<Theme, { ground: string; intro: string; name: string }> = {
 export const GOLD = "#C69B5C"
 /** Work in progress is written at this strength, names and note alike. */
 export const WIP_OPACITY = 0.3
-export const NAME_FONT_SIZE = "clamp(11px, 1.2vw, 15px)"
+/** The site's title size since 2026-11-30 (the cleanup); `clamp(11px, 1.2vw, 15px)` until then. */
+export const NAME_FONT_SIZE = TITLE_SIZE
 
 /** The frame's gaps, px, edge to edge. */
 export const SPACE = {
@@ -121,11 +122,14 @@ export function CollectionPage({
   theme,
   intro,
   activeLabel = null,
+  end = SPACE.end,
   children,
 }: {
   theme: Theme
   intro: string[][]
   activeLabel?: string | null
+  /** The last thing on the page to the bottom menu, px; Body gives its own (2026-12-01). */
+  end?: number
   children?: ReactNode
 }) {
   const c = COLORS[theme]
@@ -135,7 +139,7 @@ export function CollectionPage({
       <Navigation bgColor={c.ground} />
       <div
         className="mx-auto flex w-full flex-col items-center"
-        style={{ padding: `${SPACE.intro}px 20px ${SPACE.end}px` }}
+        style={{ padding: `${SPACE.intro}px 20px ${end}px` }}
       >
         <CollectionIntro paragraphs={intro} color={c.intro} />
         {children}
@@ -220,10 +224,32 @@ export function CollectionName({
   )
 }
 
-/** The note that what follows is work in progress, and the gold rule under it. */
+/**
+ * The gold rule, then the note that what follows is studies and work in
+ * progress (2026-12-01, the author's asking: the rule above the note, so the
+ * note reads as the head of what follows, not as a line under the finished
+ * collections above it; until then the note stood over the rule). `style`
+ * places the rule. The note stands `NOTE_UNDER_RULE` under the rule, and the
+ * gallery's first name `NOTE_TO_NAME` under the note, so the note sits with
+ * what it names.
+ */
+export const NOTE_UNDER_RULE = 60
+export const NOTE_TO_NAME = 76
+
 export function WorkInProgress({ theme, style }: { theme: Theme; style?: CSSProperties }) {
   return (
     <>
+      <div
+        aria-hidden="true"
+        style={{
+          width: "min(420px, 100%)",
+          height: 1,
+          backgroundColor: GOLD,
+          opacity: 0.4,
+          flex: "none",
+          ...style,
+        }}
+      />
       <p
         style={{
           fontFamily: TEXT_FONT,
@@ -233,26 +259,24 @@ export function WorkInProgress({ theme, style }: { theme: Theme; style?: CSSProp
           lineHeight: 1.3,
           textAlign: "center",
           margin: 0,
+          marginTop: NOTE_UNDER_RULE,
           color: COLORS[theme].name,
           opacity: WIP_OPACITY,
-          ...style,
         }}
       >
-        the following are work in progress
+        {/* The same words on Mind, Body and Space since 2026-12-01 (the
+            author's asking, over "the following are work in progress / but
+            available for order" on Body): "get in touch" leads to Contact. */}
+        studies and works in progress
         <br />
-        but available for order
+        for more,{" "}
+        <Link
+          href="/contact"
+          style={{ color: "inherit", textDecoration: "underline", textDecorationThickness: "0.5px", textUnderlineOffset: 3 }}
+        >
+          get in touch
+        </Link>
       </p>
-      <div
-        aria-hidden="true"
-        style={{
-          marginTop: LIST_SPACE.rule,
-          width: "min(420px, 100%)",
-          height: 1,
-          backgroundColor: GOLD,
-          opacity: 0.4,
-          flex: "none",
-        }}
-      />
     </>
   )
 }

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { ease, heroUp } from "@/lib/played-beat"
-import { JULIUS, JULIUS_MIN, TEXT_FONT, TEXT_SIZE, TEXT_TRACK, TRACK } from "@/lib/type"
+import { JULIUS, JULIUS_MIN, LABEL_SIZE, TEXT_FONT, TEXT_SIZE, TEXT_TRACK, TITLE_SIZE, TRACK } from "@/lib/type"
 import { SECTION_GAP, SECTION_GAP_PHONE, TEXT_LEFT, TEXT_LEFT_PHONE } from "@/lib/layout"
-import { MIND_LINE } from "@/components/collection-intro"
+import { BODY_LINE, MIND_LINE } from "@/components/collection-intro"
 import { SpaceLamp } from "@/components/space-lamp"
+import { HomeFound } from "@/components/home-found"
 
 /** Chess (Mind), figure (Body) and lamp (Space) all sit slightly back. */
 const CATEGORY_IMAGE_OPACITY = 0.85
@@ -57,8 +58,8 @@ const ROW_GAP_PHONE = "18vh"
  *    whole into the screen, centred; the author asked for it the page's width.
  *  - **For Body**: "For Body" and "→ Explore", and right of them, from the
  *    page's middle, the Seed earrings on #202020 (`cat-body-seeds.avif`, cut
- *    from "Seed Earrings 202020.png" round the pair), not too large
- *    (`BODY_PIC_H`). Until then the Mother Nature pendant on white in a white
+ *    from "Seed Earrings 202020.png" round the pair), as large as the right
+ *    half allows since 2026-11-30, afternoon (`BODY_PIC_H`). Until then the Mother Nature pendant on white in a white
  *    band, its words centred over it.
  *  - **For Space**: the lamp that goes out and lights (`SpaceLamp`,
  *    `components/space-lamp.tsx`), and Making's words with it.
@@ -71,9 +72,21 @@ const MIND_PHOTO_ASPECT = 2400 / 1653
 /** From the title to the statement, and from the statement to "→ Explore", px. */
 const MIND_LINE_GAP = 24
 const EXPLORE_GAP = 18
-/** The earrings' height: about a third of the page's width, never more than this share of the screen. */
-const BODY_PIC_H = "min(34vw, 58vh)"
 const BODY_PIC_ASPECT = 2150 / 2560
+/**
+ * The earrings' height (2026-11-30, afternoon, the author's asking: larger).
+ * As large as the page's right half allows, as For Mind's and For Space's
+ * pictures are: the picture as wide as that half (`--mind-w`), and never so
+ * tall that the earrings themselves (the picture less its dark top and foot,
+ * 142 and 149 of 2560) are taller than the lamp's frame (45.833 units, the
+ * screen's height at most). On a laptop it fills the right half, 720 × 857.
+ * Until then `min(34vw, 58vh)`, about a third of the width ("not too large",
+ * the author's wish that morning).
+ */
+const BODY_SEEN = (2560 - 142 - 149) / 2560
+/** Then, minutes later (the author's asking): 85% of that, centred in the right half as before. */
+const BODY_SCALE = 0.85
+const BODY_PIC_H = `calc(${BODY_SCALE} * min(var(--mind-w) / ${BODY_PIC_ASPECT.toFixed(4)}, ${(45.833 / BODY_SEEN).toFixed(3)} * var(--u)))`
 /**
  * One distance between the homepage's sections (2026-11-30, the author's
  * asking), measured between what is seen, not between the pictures' boxes:
@@ -111,9 +124,10 @@ const SET_DARK_FOOT = (1431 - 1240) / 1431
  * of its top's dark (from 75% down). Where the set's pieces and its
  * reflections' foot fall depends on that cut: `--mind-top`, `--mind-foot`.
  * The For Body earrings stand under the lamp's middle (18.75 units right of
- * the page's middle), aligned with it. On wide screens (later that day) the
- * unit is never less than 1vw, so the window always reaches the right edge,
- * and is never taller than 92% of the screen, as the lamp's.
+ * the page's middle), aligned with it. Its window is the lamp's daylight
+ * window exactly (the author's asking, that afternoon: the two equal, as tall
+ * as the screen): the screen's height, from the page's middle to its right
+ * edge, or as near it as the lamp's picture reaches on a very wide screen.
  */
 const SET_POS_X = 0.4
 const SET_POS_Y = 0.75
@@ -312,7 +326,7 @@ function onColumn(left: string, lift = 0): React.CSSProperties {
     position: "absolute",
     top: "50%",
     left,
-    fontSize: "clamp(11px, 2vw, 20px)",
+    fontSize: TITLE_SIZE,
     transform: `translate(calc(-50% + 0.1em), calc(-50% - ${lift}px))`,
   }
 }
@@ -396,10 +410,10 @@ function CategoryLabel({
         cursor: href ? "pointer" : "default",
       }}
     >
-      <p style={{ ...textStyle, fontSize: "clamp(11px, 2vw, 20px)", color, fontWeight: 400, margin: 0 }}>
+      <p style={{ ...textStyle, fontSize: TITLE_SIZE, color, fontWeight: 400, margin: 0 }}>
         {title}
       </p>
-      <p style={{ ...textStyle, fontSize: `clamp(${JULIUS_MIN}px, 1vw, 12px)`, color: exploreColor, fontWeight: 400, margin: 0 }}>
+      <p style={{ ...textStyle, fontSize: LABEL_SIZE, color: exploreColor, fontWeight: 400, margin: 0 }}>
         &rarr; Explore
       </p>
     </div>
@@ -554,13 +568,13 @@ const LIGHTEN = "mix-blend-mode:lighten"
 const ROWS_CSS = `
 .row-words{padding:0 24px 0 ${TEXT_LEFT};position:relative;z-index:1}
 .row-head{display:inline-flex;flex-direction:column;text-decoration:none;cursor:pointer}
-.row-title{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:clamp(11px,2vw,20px);line-height:1;color:${WORDS_GREY}}
-.row-explore{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:clamp(${JULIUS_MIN}px,1vw,12px);line-height:1;color:${WORDS_GREY};margin-top:${EXPLORE_GAP}px}
+.row-title{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:${TITLE_SIZE};line-height:1;color:${WORDS_GREY}}
+.row-explore{font-family:${JULIUS};letter-spacing:${TRACK};text-transform:uppercase;font-size:${LABEL_SIZE};line-height:1;color:${WORDS_GREY};margin-top:${EXPLORE_GAP}px}
 .row-line{margin:${MIND_LINE_GAP}px 0 0;font-family:${TEXT_FONT};font-weight:400;font-size:${TEXT_SIZE}px;line-height:1.5;letter-spacing:${TEXT_TRACK};color:${WORDS_GREY}}
 .row-line + .row-explore{margin-top:${EXPLORE_GAP}px}
 .mind-photo-link{display:block;text-decoration:none;cursor:pointer}
 .cat-sec{--sec-gap:${SECTION_GAP};--body-h:${BODY_PIC_H};--u:min(1.3333vw,2.1818vh);
-  --mind-w:50vw;--mind-h:calc(45.833 * var(--u));--mind-s:max(var(--mind-w), var(--mind-h));
+  --mind-w:min(50vw, calc(50 * var(--u)));--mind-h:calc(45.833 * var(--u));--mind-s:max(var(--mind-w), var(--mind-h));
   --mind-top:calc((var(--mind-h) - var(--mind-s)) * ${SET_POS_Y} + var(--mind-s) * ${SET_DARK_TOP.toFixed(4)});
   --mind-foot:${MIND_FRAMED ? `calc(var(--mind-h) - (var(--mind-h) - var(--mind-s)) * ${SET_POS_Y} - var(--mind-s) * ${(1 - SET_DARK_FOOT).toFixed(4)})` : `calc(${MIND_PHOTO_H} * ${MIND_DARK_FOOT.toFixed(4)})`}}
 .mind-row-f{${ON_DARK};display:flex;align-items:center;margin-top:calc(var(--sec-gap) - var(--mind-top))}
@@ -572,7 +586,7 @@ const ROWS_CSS = `
   margin-top:calc(var(--sec-gap) - var(--mind-foot) - var(--body-h) * ${BODY_DARK_TOP.toFixed(4)})}
 .body-row .row-words{flex:0 0 50%;box-sizing:border-box;padding-right:24px}
 .body-row{will-change:opacity;${ON_DARK}}
-.body-pic{display:block;height:${BODY_PIC_H};width:auto;aspect-ratio:${BODY_PIC_ASPECT.toFixed(4)};opacity:${CATEGORY_IMAGE_OPACITY};${LIGHTEN};
+.body-pic{display:block;height:var(--body-h);width:auto;aspect-ratio:${BODY_PIC_ASPECT.toFixed(4)};opacity:${CATEGORY_IMAGE_OPACITY};${LIGHTEN};
   margin-left:calc(18.75 * var(--u) - var(--body-h) * ${(BODY_PIC_ASPECT / 2).toFixed(4)})}
 @media (max-width:767px){
   .row-words{padding-left:${TEXT_LEFT_PHONE}}
@@ -739,6 +753,7 @@ function BodyRow() {
       <div className="row-words">
         <a href="/body" className="row-head">
           <span className="row-title">For Body</span>
+          <span className="row-line">{BODY_LINE}</span>
           <span className="row-explore">&rarr; Explore</span>
         </a>
       </div>
@@ -771,6 +786,8 @@ export function CategoriesSection({ standalone = false }: { standalone?: boolean
       <MindRow standalone={standalone} />
       <BodyRow />
       <SpaceLamp />
+      {/* Making's second passage, the found wood (2026-12-01, the author's asking). */}
+      <HomeFound />
     </section>
   )
 }

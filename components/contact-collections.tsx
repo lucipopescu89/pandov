@@ -7,7 +7,7 @@ import { FadeInVideo } from "@/components/fade-in-video"
 import { AmbientMode } from "@/components/ambient-mode"
 import { CenterFade } from "@/components/center-fade"
 import { STUDIO_EMAIL } from "@/lib/second-wind"
-import { JULIUS_MIN, TEXT_MIN, TEXT_SIZE, TEXT_TRACK, TRACK } from "@/lib/type"
+import { JULIUS_MIN, TEXT_MIN, TEXT_SIZE, TEXT_TRACK, TITLE_SIZE, TRACK } from "@/lib/type"
 
 /** The studio on Instagram, the author's own address (2026-09-26). */
 const INSTAGRAM_URL = "https://www.instagram.com/pandov.studio/"
@@ -80,7 +80,7 @@ const CSS = `
   /* a centred tracked line gives its tracking back on the left, so its letters sit on the centre */
   .ct-c { padding-left: ${TRACK}; }
   .ct-t { font-family: var(--font-text); font-weight: 400; letter-spacing: ${TEXT_TRACK}; }
-  .ct-title { margin: 0; font-size: ${JULIUS_MIN}px; line-height: 1.5; color: ${MUTED}; }
+  .ct-title { margin: 0; font-size: ${TITLE_SIZE}; line-height: 1.5; color: ${MUTED}; }
   .ct-label { font-family: var(--font-text); font-weight: 400; font-size: ${TEXT_MIN}px; letter-spacing: ${TEXT_TRACK}; line-height: 1.5; color: ${MUTED}; }
   .ct-read { font-size: ${TEXT_SIZE}px; line-height: 1.8; color: ${TEXT}; }
   .ct-note { font-size: ${TEXT_MIN}px; line-height: 1.7; color: ${NOTE}; }

@@ -49,3 +49,20 @@ export const TEXT_SIZE = 12
 export const JULIUS_MIN = 11
 /** Manrope's size, under its older name: it is `TEXT_SIZE`, no longer a floor. */
 export const TEXT_MIN = TEXT_SIZE
+
+/**
+ * The site's two sizes of Julius (2026-11-30, the author's asking, the
+ * "cleanup" after finding every page set its titles at its own size: For Mind
+ * 20px, Making's chapters 13, the collection names 15, the Chess Set 12,
+ * Contact 11). The author chose the homepage's.
+ *
+ * `TITLE_SIZE` is a section's or a page's title: For Mind / Body / Space /
+ * Making on the homepage, Making's chapters (I — Found …), the names on Mind,
+ * Body and Space, the Chess Set's name, Contact's three titles, Selected, a
+ * piece's name on its order page. `LABEL_SIZE` is everything small: → Explore,
+ * captions, verses, the order panel's labels. Don't set a title at any other
+ * size; UNEARTHED, the homepage's one word under the menu, is the hero's own
+ * and stays apart, as the logo does.
+ */
+export const TITLE_SIZE = "clamp(11px, 2vw, 20px)"
+export const LABEL_SIZE = `clamp(${JULIUS_MIN}px, 1vw, 12px)`

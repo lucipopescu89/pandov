@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, type ReactNode } from "react"
-import { clamp01, smooth, words as wordsAt, ARRIVE, arriveOpacity, arriveLeft, ARRIVE_GLIDE_VW } from "@/lib/making-rhythm"
+import { clamp01, smooth, words as wordsAt, ARRIVE, arriveOpacity, arriveLeft } from "@/lib/making-rhythm"
 
 /**
  * The turning piece on /making (2026-11-18, the author's asking): the render
@@ -74,9 +74,22 @@ import { clamp01, smooth, words as wordsAt, ARRIVE, arriveOpacity, arriveLeft, A
  * right as before and stays where it comes to, near its words and the middle
  * (`--hg-x` 4vw: about where the drift had brought it while the words were
  * read).
+ *
+ * **2026-12-01** (the author's asking: "let it come in with its words, by
+ * fading in, without coming up from below; only the words come from below"):
+ * on a computer, while the page flows and its words stand above it
+ * (`.mk-above-scan`, making-page.tsx), its section is pulled up
+ * (`pullUp`, a negative margin: the window, the words and the room under
+ * them) so its stage is already held when the words come up into the window,
+ * and the piece fades in where it stands as they come, from their top at
+ * `WITH_WORDS[0]` of the window to `WITH_WORDS[1]`. It lies under the fire
+ * (z-index 1) so the fire, going up and out, passes over it. A phone keeps
+ * its own way in.
  */
 
 const FRAMES = 41
+/** 2026-12-01: the piece fades in as its words' top comes from this share of the window to this. */
+const WITH_WORDS = [0.95, 0.6]
 const PHONE = "(max-width: 767px)"
 /**
  * The frames. A phone (2026-11-19, the author's asking: lighter, smoother)
@@ -171,6 +184,20 @@ export function MakingHarag({ words, color }: { words?: ReactNode; color?: strin
     // the fire going out, and is fully there as it is held.
     // So too on a computer while the page flows (`.mk-flow`).
     const lead = phone || section.closest(".mk-flow") ? PHONE_LEAD : 0
+    // 2026-12-01: on a computer while the page flows, it comes with its words above it (`.mk-above-scan`), held
+    // already, fading in as they come up; its section pulled up so that it is held as their top comes into the window.
+    const above = document.querySelector<HTMLElement>(".mk-above-scan")
+    const withWords = () =>
+      !phone && !!above && !!section.closest(".mk-flow") && window.matchMedia("(min-width: 768px)").matches && getComputedStyle(above).display !== "none"
+    const pullUp = () => {
+      if (!above || !withWords()) {
+        section.style.marginTop = ""
+        return
+      }
+      const mb = parseFloat(getComputedStyle(above).marginBottom) || 0
+      section.style.marginTop = `${-(window.innerHeight + above.offsetHeight + mb).toFixed(1)}px`
+    }
+    pullUp()
     canvas.width = set.w
     canvas.height = set.h
     const ctx = canvas.getContext("2d", { alpha: false })
@@ -249,7 +276,11 @@ export function MakingHarag({ words, color }: { words?: ReactNode; color?: strin
       const S = Math.max(1, (r.height - vh) / vh)
       // The even pace, so that the turn fills the stretch.
       const P = Math.max(0.01, (S - TURN_FROM - slow) / even)
-      const enter = clamp01((y + lead) / (ARRIVE + lead))
+      let enter = clamp01((y + lead) / (ARRIVE + lead))
+      if (above && withWords()) {
+        const top = above.getBoundingClientRect().top
+        enter = clamp01((WITH_WORDS[0] * vh - top) / ((WITH_WORDS[0] - WITH_WORDS[1]) * vh))
+      }
       const turned = frameAt(y, P, d0, d1, slow, length)
       if (shown < 0) shown = Math.round(turned)
       if (turned !== target) {
@@ -327,14 +358,18 @@ export function MakingHarag({ words, color }: { words?: ReactNode; color?: strin
     )
     io.observe(section)
 
+    const onResize = () => {
+      pullUp()
+      onScroll()
+    }
     update()
     window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
+    window.addEventListener("resize", onResize)
     return () => {
       alive = false
       io.disconnect()
       window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
+      window.removeEventListener("resize", onResize)
       if (raf) cancelAnimationFrame(raf)
       if (tick) cancelAnimationFrame(tick)
       frames.forEach((f) => {
@@ -363,9 +398,12 @@ const CSS = `
    nearly gone), on the page's dark, its grounds transparent, above the fire. */
 .mk-hg{position:relative;z-index:3;height:calc(var(--vh) + var(--s4));margin-top:calc(-1.3 * var(--vh));background:transparent}
 .mk-hg-stage{position:sticky;top:0;height:var(--vh);overflow:hidden;display:flex;justify-content:center}
-/* Where it stands, a little right of the middle, near its words (--hg-x), and the rest of its glide in from the
-   right (--hg-in, 1 → 0); once in, it stays there. */
-.mk-hg-canvas{--hg-x:4vw;--hg-in:1;--hg-glide:${ARRIVE_GLIDE_VW}vw;display:block;flex:none;align-self:center;
+/* Where it stands (--hg-x), and the rest of its glide in (--hg-in, 1 → 0); once in, it stays there.
+   Since 2026-11-30, afternoon (the author's asking: "further right, and only from below, not from right to left"):
+   16vw right of the middle, the branch at about two thirds of the width as in the author's first screenshot (4vw
+   until then), and no glide sideways (--hg-glide 0; it was ARRIVE_GLIDE_VW from the right): it comes up with its
+   window from below, out of transparency, and stands. */
+.mk-hg-canvas{--hg-x:16vw;--hg-in:1;--hg-glide:0px;display:block;flex:none;align-self:center;
   height:100%;width:auto;aspect-ratio:578/1200;max-width:none;opacity:0;
   transform:translateX(calc(var(--hg-x) + var(--hg-in) * var(--hg-glide)));will-change:opacity,transform}
 /* Its words: on the line of the words above, airy, each line whole. */
@@ -373,12 +411,14 @@ const CSS = `
 .mk-hg-words>span{display:block;white-space:nowrap}
 /* The page flowing on a computer (.mk-flow): right after the fire, coming in as its window rises (PHONE_LEAD), as on a phone. */
 @media (min-width:768px){.mk-flow .mk-hg{margin-top:0}}
+/* 2026-12-01: under the fire while the page flows on a computer (its section is pulled up under it, MakingHarag). */
+@media (min-width:768px){.mk-flow.mk-above .mk-hg{z-index:1}}
 @media (max-width:767px){
   /* Centred, a shorter glide, and never as wide as to bring the piece (8% … 94% of the frame's width) within 24px
      of the screen's sides; its width from its height, never from the canvas's own size (Safari). */
   /* A phone: right after the fire (not held there); it comes in as its window rises (PHONE_LEAD). */
   .mk-hg{margin-top:0}
-  .mk-hg-canvas{--hg-x:0px;--hg-glide:5vw;height:min(100%, calc((100vw - 48px) / .88 * 1200 / 578))}
+  .mk-hg-canvas{--hg-x:0px;--hg-glide:0px;height:min(100%, calc((100vw - 48px) / .88 * 1200 / 578))}
   /* A phone has no room beside it: the words stand low, over the dark branch (the lamp is out while they are read). */
   .mk-hg-words{left:8vw;top:auto;bottom:9%;text-shadow:0 0 14px rgba(0,0,0,.7)}
 }

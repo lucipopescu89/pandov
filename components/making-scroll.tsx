@@ -17,6 +17,8 @@ import {
   PHONE_FIRE_DRIFT,
   PHONE_FIRE_EXIT,
 } from "@/lib/making-rhythm"
+import { drawingLoop } from "@/lib/drawing-loop"
+import { loopReach } from "@/lib/found-drawing"
 
 /* --------------------------------------------------------------------------
    The scroll on /making (`making-page.tsx`), written onto the page as it moves.
@@ -25,9 +27,16 @@ import {
 
    - The found wood: it comes up out of transparency and is held; the
      photograph travels down through its frame. Held, in turns (`STAGE`): the
-     top words, its drawing traced and then untraced (each line drawn back
-     from its end, the last drawn first), the bottom words. The drawing lives
-     on the photograph's plate and never moves against it.
+     top words, its drawing, the bottom words. The drawing lives on the
+     photograph's plate and never moves against it. Since 2026-12-01 (the
+     author's asking: "in a loop, appearing and disappearing elegantly and
+     constantly, the lines at random") the drawing is no longer drawn and
+     drawn back by the scroll: from the moment it used to begin (its circle
+     in the frame) until the wood goes, it lives on its own
+     (`lib/drawing-loop.ts`, as on the homepage): the circle first, then the
+     lines coming and going at random. (Until then: traced over
+     `TRACE_FOR`, standing `TRACE_STAND`, untraced over `UNTRACE_FOR`, the
+     last drawn first.)
    - The fire: since 2026-11-19 not held: its own passage (`.mk-fs`) begins
      as the found wood is nearly gone, and it goes up the window all the way,
      slower about the middle where its words are (`fireTravel`). (Until then
@@ -231,12 +240,15 @@ export function MakingScroll() {
     if (!wood || !drawing || !paper || !stage) return
 
     // The strokes, in the order the export lists them; the circle is the knot.
-    const traces = Array.from(drawing.querySelectorAll<SVGElement>("[data-trace]"))
-    const n = traces.length
-    const step = n > 1 ? (1 - TRACE_SPAN) / (n - 1) : 0
     // An outline goes out along one side of its line and back along the
-    // other; drawn as a 9-unit stroke, its first half covers the whole line.
-    const reach = traces.map((t) => (t.dataset.trace === "mask" ? 0.52 : 1))
+    // other; drawn as a 9-unit stroke, its first half covers the whole line
+    // (`loopReach`). Alive on their own while the wood is seen (2026-12-01).
+    const traces = Array.from(drawing.querySelectorAll<SVGElement>("[data-trace]"))
+    const loop = drawingLoop(traces, loopReach)
+    let alive = false
+    const live = (on: boolean) => {
+      if (on !== alive) loop.setActive((alive = on))
+    }
 
     let raf = 0
     // What was last written, so a scroll that changes nothing writes nothing.
@@ -343,13 +355,8 @@ export function MakingScroll() {
         const v = v0 + (1 - v0) * clamp01(w.p / 0.85)
         set(plate, "transform", `translate3d(${x.toFixed(1)}px, ${(-travel * v).toFixed(1)}px, 0)`)
       }
-      const pTrace = clamp01((w.p - 0.25) / 0.25)
-      const pOut = clamp01((w.p - 0.55) / 0.15)
-      traces.forEach((t, i) => {
-        const drawn = smooth((pTrace - i * step) / TRACE_SPAN)
-        const gone = smooth((pOut - (n - 1 - i) * step) / TRACE_SPAN)
-        set(t, "attr:stroke-dasharray", `${(Math.min(drawn, 1 - gone) * reach[i]).toFixed(4)} 1`)
-      })
+      // The drawing alive from where it used to begin (the circle in the frame) until the wood fades (2026-12-01).
+      live(alive ? w.p > 0.2 && w.p < 0.95 : w.p >= 0.25 && w.p < 0.8)
       set(woodWords1, "opacity", ((w.first ? 1 : ramp(w.p, 0.08, 0.18)) * (1 - ramp(w.p, 0.2, 0.28))).toFixed(3))
       // The second words (2026-11-19, the author's asking: "they pass too
       // quickly"): lower on the wood (77%, 65% before) and much sooner, as
@@ -487,15 +494,8 @@ export function MakingScroll() {
         set(woodWords2, "opacity", words(u, STAGE.bottom[0], STAGE.bottom[1]).toFixed(3))
         // The drawing begins as the top words finish going, the pan having
         // brought its circle into the frame by then.
-        const u0 = TRACE_FROM
-        const pTrace = clamp01((u - u0) / TRACE_FOR)
-        const pOut = clamp01((u - u0 - TRACE_FOR - TRACE_STAND) / UNTRACE_FOR)
-        traces.forEach((t, i) => {
-          const drawn = smooth((pTrace - i * step) / TRACE_SPAN)
-          const gone = smooth((pOut - (n - 1 - i) * step) / TRACE_SPAN)
-          const q = Math.min(drawn, 1 - gone) * reach[i]
-          set(t, "attr:stroke-dasharray", `${q.toFixed(4)} 1`)
-        })
+        // Since 2026-12-01 it lives on its own from then until the wood goes.
+        live(alive ? u > TRACE_FROM - 0.05 && leave > 0.02 : u >= TRACE_FROM && leave > 0.3)
         // The fire (2026-11-19, later, the author's asking): its own
         // passage, not held; it goes up the window all the way, slower about
         // the middle where its words are (`fireTravel`), out of transparency
@@ -569,6 +569,7 @@ export function MakingScroll() {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
       if (raf) cancelAnimationFrame(raf)
+      loop.destroy()
     }
   }, [])
 

@@ -10,7 +10,7 @@ import { MakingScan } from "@/components/making-scan"
 import { MakingHarag } from "@/components/making-harag"
 import { MakingHeavy } from "@/components/making-heavy"
 import { FIRE_SECTION_EXTRA, FIRE_FROM_S1, PHONE_FIRE_Z, PHONE_FIRE_FROM_S1, HEAVY_LEAN } from "@/lib/making-rhythm"
-import { TEXT_FONT, TEXT_SIZE, TEXT_TRACK, JULIUS, TRACK } from "@/lib/type"
+import { TEXT_FONT, TEXT_SIZE, TEXT_TRACK, JULIUS, TRACK, TITLE_SIZE, LABEL_SIZE } from "@/lib/type"
 import { TEXT_LEFT, TEXT_LEFT_PHONE } from "@/lib/layout"
 import { AboveFade } from "@/components/above-fade"
 
@@ -29,7 +29,9 @@ import { AboveFade } from "@/components/above-fade"
  *     words. The drawing never moves against the photograph.
  *  5. The words come and go with the scroll, slowly (`CenterFade`).
  *  6. The fire video rises over the photograph, which holds still beneath it. The video loops with
- *     no seam, its end dissolving into its start (`MakingVideo`, `scripts/making-burn.py`).
+ *     no seam, its end dissolving into its start (`MakingVideo`, `scripts/making-burn.py`). Since 2026-12-01 the
+ *     water jet cleaning the plank comes first, the two in one loop (`scripts/making-pairs.py`); and the print at
+ *     the foot is followed by the CNC carving, sped up, likewise ("VI — Print and CNC").
  *  7. Scrolling on, the video goes into the dark (#202020; it went to white
  *     until 2026-11-18), and the piece on its branch turns once round with the
  *     scroll (`MakingHarag`, the render "Secvente Harag"); the white comes
@@ -72,6 +74,16 @@ import { AboveFade } from "@/components/above-fade"
  * (`position: sticky`). The rest of the motion is `MakingScroll`, which reads
  * where each passage stands and writes opacities and masks, nothing else.
  */
+
+/**
+ * The scan with its sliding line (`MakingScan`, before and after, the burnt
+ * log end and its 3D scan) is off since 2026-12-01 (the author's doubt, and
+ * Claude's proposal: about two screens tall on a computer, with much empty
+ * dark beside it, coming late, and the turning piece above already shows the
+ * scanning). Its sentence went to the end of the scan's words. `true` brings
+ * the passage back as it was.
+ */
+const SHOW_SCAN = false
 
 const FRAME_W = 1920
 const vw = (px: number) => `${+((px / FRAME_W) * 100).toFixed(3)}vw`
@@ -209,6 +221,9 @@ const CSS = `
    under sheet 1. */
 .mk-dr-1w{position:relative;width:100%}
 .mk-dr-2{margin-top:2vh}
+/* The one sheet (2026-12-01): the screen's whole width, left to right (the author's asking, with the sheet redrawn
+   wider, 5890 × 3168; for an hour it stood the found wood's frame tall, centred). */
+.mk-dr.mk-dr-sheet{width:100%;height:auto;margin:0}
 /* Its words on two lines, a sentence each (the author's asking); on a narrow screen they may wrap. */
 .mk-dr-words{position:absolute;z-index:2;left:calc(min(85vw, 2000px) * .59 + 5vw);top:88%;margin:0 !important;text-align:left;line-height:2;opacity:0;will-change:opacity}
 .mk-dr-words>span{display:block;white-space:nowrap}
@@ -254,7 +269,8 @@ const CSS = `
 @keyframes mk-in{from{opacity:0}to{opacity:1}}
 /* The page flowing: Heavy Light is held only while its models turn and then goes up with the page, and the last
    screen comes after it (2026-11-19, the author's asking, to see). */
-.mk-flow{--s5:275vh}
+/* Heavy Light held 1.5 windows since 2026-12-01 (the author's asking: it took a few scrolls; 2.75 until then). */
+.mk-flow{--s5:150vh}
 .mk-flow .mk-end{margin-top:0}
 /* The flow on a computer (on a phone it is set below, and wins there). */
 @media (min-width:768px){
@@ -316,16 +332,19 @@ const CSS = `
    words, and the opening and closing lines in Julius, larger. Manrope stays 12px. ── */
 .mk{--ax-a:${vw(489)};--ax-b:calc(min(85vw, 2000px) * .59 + 5vw)}
 .mk .mk-ch{display:none}
-.mk.mk-ed .mk-ch{display:block;font-family:${JULIUS};font-size:13px;letter-spacing:${TRACK};line-height:1.4;margin:0 0 2em;opacity:.62;white-space:nowrap}
+/* The chapters at the site's one title size (2026-11-30, the cleanup: 13px until then). */
+.mk.mk-ed .mk-ch{display:block;font-family:${JULIUS};font-size:${TITLE_SIZE};letter-spacing:${TRACK};line-height:1.4;margin:0 0 2em;opacity:.62;white-space:nowrap}
 .mk.mk-ed .mk-pr-ch{position:absolute;z-index:2;left:var(--ax-a);bottom:7%;margin:0;color:#cdc8c0;opacity:.75}
 /* The first line set as "We don't follow a fixed formula." is (the author's asking, later that day): Julius 13px,
    tracked, the same tone (#a7a29b at 0.62 on #202020); centred on the page, as the last words are, its dots on a
    line of their own under it; the tracking given back on the left so the letters, not the box, stand centred. */
-.mk.mk-ed .mk-title{left:0 !important;max-width:none !important;text-align:center;white-space:normal !important;font-family:${JULIUS};font-size:13px;letter-spacing:${TRACK};line-height:1.4;padding-left:${TRACK};color:#74716c !important}
+.mk.mk-ed .mk-title{left:0 !important;max-width:none !important;text-align:center;white-space:normal !important;font-family:${JULIUS};font-size:${LABEL_SIZE};letter-spacing:${TRACK};line-height:1.4;padding-left:${TRACK};color:#74716c !important}
 .mk.mk-ed .mk-title .mk-dots{display:block;margin:1.6em auto 0;font-family:${TEXT_FONT};font-size:${TEXT_SIZE}px;letter-spacing:${TEXT_TRACK}}
 /* The last words' first line as a chapter mark (the author's asking: not large), a space under it and over
    "Subscribe for more.", which is white. */
-.mk.mk-ed .mk-last>.mk-last-lead{margin-bottom:2em;white-space:normal;padding-left:${TRACK}}
+/* The opening and closing lines are lines, not chapters: the site's small size (2026-11-30, the cleanup; 13px
+   until then), so the closing one stays "not large" as the author asked, now that the chapters are larger. */
+.mk.mk-ed .mk-last>.mk-last-lead{font-size:${LABEL_SIZE};margin-bottom:2em;white-space:normal;padding-left:${TRACK}}
 /* The last words centred on the page (the author's asking: with the first line, as on Contact). */
 .mk.mk-ed .mk-last{padding-left:0 !important;padding-right:0 !important;text-align:center}
 .mk.mk-ed .mk-last>span:last-child{margin-top:2em}
@@ -347,7 +366,7 @@ const CSS = `
   .mk.mk-ed .mk-last{padding-left:8vw !important;padding-right:8vw !important}
 }
 /* ── Words above the pictures (2026-11-30, the author's asking, to see how it looks): .mk-above on <main>. Each
-   passage's words stand over its picture, never on it, a third of the width in (TEXT_LEFT, the site's rule that
+   passage's words stand over its picture, never on it, a quarter of the width in (TEXT_LEFT, the site's rule that
    day), in the one colour of words on the dark, coming in softly as they come up (AboveFade). The words the
    passages set on their pictures are hidden (left in place, so taking .mk-above off brings everything back), and
    every picture is the same distance from the next: --aw-gap from a picture's foot to the next words, --aw-under
@@ -501,9 +520,14 @@ export function MakingPage() {
         <div className="mk-fs-stage">
         <div className="mk-fire" data-mk="fire">
           <MakingVideo
-            src="/videos/making-burn.mp4?v=2"
-            poster="/videos/making-burn-poster.jpg?v=2"
-            phone={{ src: "/videos/making-burn-phone.mp4?v=3", poster: "/videos/making-burn-phone-poster.jpg?v=3" }}
+            src="/videos/making-treat.mp4?v=1"
+            poster="/videos/making-treat-poster.jpg?v=1"
+            phone={{ src: "/videos/making-treat-phone.mp4?v=1", poster: "/videos/making-treat-phone-poster.jpg?v=1" }}
+            // Since 2026-12-01 (the author's asking): the water jet cleaning the plank, then the fire, one after the
+            // other in one loop (`scripts/making-pairs.py`), in the fire's frame as before; the fire mirrored in the
+            // file, so not here.
+            mirror={false}
+            label="Water cleaning a plank of wood, then a torch passing over it, burning its surface"
           />
           {/* With the fire, as the words on the wood are with it (2026-11-17,
               the author's asking): it comes and goes in opacity alone, while
@@ -547,6 +571,15 @@ export function MakingPage() {
             <span>Most of the found pieces are 3D scanned.</span>
             <span>Hundreds of photographs are captured</span>
             <span>to digitally reconstruct every detail.</span>
+            {/* The scan's own sentence, its picture off (2026-12-01, `SHOW_SCAN`). */}
+            {!SHOW_SCAN && (
+              <>
+                <span className="mk-gap" />
+                <span>Capturing their exact geometry reveals what works visually,</span>
+                <span>while allowing new elements to be engineered</span>
+                <span>for a precise physical fit.</span>
+              </>
+            )}
           </span>
         </p>
       </AboveFade>
@@ -562,7 +595,9 @@ export function MakingPage() {
         }
       />
 
-      {/* 3. The scan: the photograph and its 3D scan, either side of a line */}
+      {/* 3. The scan: the photograph and its 3D scan, either side of a line (off since 2026-12-01, `SHOW_SCAN`) */}
+      {SHOW_SCAN && (
+      <>
       <AboveFade className="mk-above-w mk-above-geometry">
         <p style={{ color: INK.night }}>
           <span className="mk-lines">
@@ -589,6 +624,8 @@ export function MakingPage() {
           </>
         }
       />
+      </>
+      )}
 
       {/* 4. The drawings (2026-11-21, the author's asking; the sketches photograph and Siluet 2 rising out of it
           until then): the first sheet of drawings under the scan, going up with the page and fading as it goes;
@@ -606,13 +643,17 @@ export function MakingPage() {
         <div className="mk-stage mk-drs" data-mk="stage">
           <div className="mk-dr-1w">
             {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* One sheet since 2026-12-01 (the author's "desene1.jpg", redrawn as one, 5890 × 3168 by the evening; two
+                strips until then, drawings-1 and drawings-2): the screen's whole width. */}
             <img
-              className="mk-dr mk-dr-1"
+              className="mk-dr mk-dr-1 mk-dr-sheet"
               data-mk="drawings-1"
-              src="/images/making/drawings-1-2400.avif?v=1"
-              srcSet="/images/making/drawings-1-1200.avif?v=1 1200w, /images/making/drawings-1-2400.avif?v=1 2400w"
+              src="/images/making/drawings-sheet-2400.avif?v=2"
+              srcSet="/images/making/drawings-sheet-1200.avif?v=2 1200w, /images/making/drawings-sheet-2400.avif?v=2 2400w"
               sizes="100vw"
-              alt="Pencil drawings of hanging pieces and standing figures, white on dark"
+              width={2400}
+              height={1291}
+              alt="Pencil drawings of hanging lamps, standing figures and sculptures on plinths, white on dark"
               loading="lazy"
               decoding="async"
             />
@@ -622,17 +663,6 @@ export function MakingPage() {
               <span>Here, an imagined silhouette gradually takes shape.</span>
             </p>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="mk-dr mk-dr-2"
-            data-mk="drawings-2"
-            src="/images/making/drawings-2-2400.avif?v=2"
-            srcSet="/images/making/drawings-2-1200.avif?v=2 1200w, /images/making/drawings-2-2400.avif?v=2 2400w"
-            sizes="100vw"
-            alt="Pencil drawings of sculptures on plinths, white on dark"
-            loading="lazy"
-            decoding="async"
-          />
         </div>
       </section>
 
@@ -668,19 +698,19 @@ export function MakingPage() {
           (MakingScroll), so the last words never stand over it. */}
       <AboveFade className="mk-above-w mk-above-print">
         <p style={{ color: INK.night }}>
-          <span className="mk-ch">VI — Print</span>
+          <span className="mk-ch">VI — Print and CNC</span>
         </p>
       </AboveFade>
       <section className="mk-pr" data-mk="print-sec">
         <div className="mk-pr-box" data-mk="print">
           <MakingVideo
-            src="/videos/making-print.mp4?v=2"
-            poster="/videos/making-print-poster.jpg?v=2"
-            phone={{ src: "/videos/making-print-phone.mp4?v=2", poster: "/videos/making-print-phone-poster.jpg?v=2" }}
+            src="/videos/making-print-cnc.mp4?v=1"
+            poster="/videos/making-print-cnc-poster.jpg?v=1"
+            phone={{ src: "/videos/making-print-cnc-phone.mp4?v=1", poster: "/videos/making-print-cnc-phone-poster.jpg?v=1" }}
             mirror={false}
             label="A white figure growing layer by layer inside a 3D printer"
           />
-          <p className="mk-ch mk-pr-ch" aria-hidden="true">VI — Print</p>
+          <p className="mk-ch mk-pr-ch" aria-hidden="true">VI — Print and CNC</p>
         </div>
       </section>
 

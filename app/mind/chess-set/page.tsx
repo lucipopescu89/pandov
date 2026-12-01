@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises"
+import { TITLE_SIZE } from "@/lib/type"
 import path from "node:path"
 import Image from "next/image"
 import { fluidSvg, splitRadiant } from "@/lib/radiant"
@@ -280,6 +281,8 @@ export default async function ChessSetPage() {
           padding: 220px 24px 0;
         }
         .chess-hero-eyebrow {
+          /* The page's name at the site's title size (2026-11-30, the cleanup). */
+          font-size: ${TITLE_SIZE};
           color: #5f5f5f;
           margin-bottom: 26px;
         }

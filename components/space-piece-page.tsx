@@ -6,7 +6,7 @@ import { SpaceChoice, SpaceFinishLines, SpaceOrder } from "@/components/space-or
 import { STUDIO_EMAIL } from "@/lib/second-wind"
 import type { SpacePiece } from "@/lib/space"
 import { u } from "@/lib/canvas-length"
-import { JULIUS_MIN, TEXT_MIN, TEXT_TRACK, TRACK } from "@/lib/type"
+import { JULIUS_MIN, TEXT_MIN, TEXT_TRACK, TITLE_SIZE, TRACK } from "@/lib/type"
 
 /*
  * A piece of Space on a page of its own (2026-11-22, Heavy Light first): the
@@ -27,7 +27,7 @@ const INK = "#E9E4DC"
 const TEXT = "#8E8982"
 const MUTED = "#7C7770"
 const RULE = "#343230"
-const NAME_SIZE = "clamp(11px, 2vw, 20px)"
+const NAME_SIZE = TITLE_SIZE
 const fit = (n: number, floor: number) => `clamp(${floor}px, ${((n / 1920) * 100).toFixed(4)}vw, ${n}px)`
 const AIR = { computer: 230 + 189.3, phone: 40 + 32 }
 const SLACK = { computer: 42.6, phone: 34.5 }

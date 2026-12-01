@@ -131,8 +131,14 @@ const DEPTH = { pre: 0.07, pin: 0.012 }
  * on. The page scrolls natively all the while: only the picture stands.
  */
 const FOCUS = 0.55
-const PIN_VH = 130
-const PIN_PHONE_VH = 100
+/**
+ * The pin's length is the pendants' rise plus the pause after it
+ * (`PAUSE_PX`): `PIN_VH` of the screen for the rise, as before, plus the
+ * pause in px (2026-12-01: until then 130vh / 100svh, of which 55% of a
+ * screen was the pause).
+ */
+const PIN_VH = 75
+const PIN_PHONE_VH = 45
 /**
  * The pendants are all up before the pin lets go: this much of a screen
  * before. 0.15 until 2026-11-30, when the author found it took too many
@@ -142,7 +148,17 @@ const PIN_PHONE_VH = 100
  * 120 → 100), and each begins as soon as its crack is on the screen
  * (`SEEN_AT` 0.85 → 1).
  */
-const DONE_BEFORE = 0.55
+/**
+ * 2026-12-01 (the author's report: after the pendants were up, several turns
+ * of the wheel went by, 5 to 7, more on a tall screen, before the page moved
+ * on): the pause after the last one is up is now `PAUSE_PX`, about two turns
+ * of the wheel and the same on every screen, instead of `DONE_BEFORE` (0.55)
+ * of a screen. The pin is shorter by just as much, so the pendants come up
+ * at the same pace as before: only the wait at the end is shorter. Kept
+ * short rather than taken away, so the last piece settles before they all
+ * lift off (its ease-out would otherwise run into the lift-off's ease-in).
+ */
+const PAUSE_PX = 200
 /**
  * The far wall squeezed (2026-11-29, the author's idea, to show the ground in
  * the first screen and so invite the scroll): the wall and its lines (never
@@ -171,7 +187,7 @@ const SETTLE = "cubic-bezier(.25,.55,.25,1)"
  * stands in the render: lower is nearer). Each rises over its own stretch of
  * scroll, `STRETCH` of the screen's height (within `STRETCH_PX`), and the
  * stretches are spread, overlapping, the far ones first, from the first
- * scroll (`START_PX`) to `DONE_BEFORE` of a screen before the pin lets go.
+ * scroll (`START_PX`) to `PAUSE_PX` before the pin lets go.
  */
 const START_PX = 0
 /**
@@ -294,11 +310,11 @@ const CSS = `
 .tr-hero{position:relative;width:100%;background:#202020;container-type:inline-size;isolation:isolate}
 .tr-stage{position:sticky;overflow:hidden;--sh:calc(100cqw * ${RATIO.toFixed(6)});${SQUEEZE};height:var(--stH);top:${stickTop(MID)}}
 .tr-scene{position:absolute;left:0;bottom:0;width:100cqw;height:var(--sh)}
-.tr-pin{height:${PIN_VH}vh}
+.tr-pin{height:calc(${PIN_VH}vh + ${PAUSE_PX}px)}
 @media (max-width:767px){
   .tr-stage{--sh:calc(100cqw * ${(S.h / P.w).toFixed(6)});${SQUEEZE};top:${stickTop(MID_PHONE)}}
   .tr-scene{width:calc(100cqw * ${(S.w / P.w).toFixed(6)});left:calc(100cqw * ${(-P.x / P.w).toFixed(6)})}
-  .tr-pin{height:${PIN_PHONE_VH}svh}
+  .tr-pin{height:calc(${PIN_PHONE_VH}svh + ${PAUSE_PX}px)}
   .tr-nophone{display:none}
 }
 .tr-scene img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
@@ -505,7 +521,7 @@ export function TerraHero() {
       const seen = list.map((p) => Math.max(0, Math.min(pinFrom, sceneTop + p.tip[1] * k - SEEN_AT * V)))
       const L = Math.min(STRETCH_PX[1], Math.max(STRETCH_PX[0], STRETCH * V))
       const from = Math.max(START_PX, Math.min(...seen))
-      const end = Math.max(pinTo - DONE_BEFORE * V, from + L + 0.3 * V)
+      const end = Math.max(pinTo - PAUSE_PX, from + L + 0.3 * V)
       const n = list.length
       spans = list.map((_, i) => {
         const a = Math.max(from + (end - L - from) * (n > 1 ? i / (n - 1) : 0), seen[i])

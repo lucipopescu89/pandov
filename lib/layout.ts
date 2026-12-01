@@ -1,7 +1,13 @@
 /**
  * Where text set on the side stands (the author's rule).
  *
- * Since 2026-11-30, later that morning, to see how it looks: a third of the
+ * Since 2026-11-30, afternoon (the author's rule, after the cleanup): a
+ * quarter of the page's width in from either side — 360px on a 1440 laptop,
+ * 480 on a 1920 screen. Text set on the left begins a quarter in
+ * (`TEXT_LEFT`); text set on the right ends a quarter in from the right edge
+ * (`TEXT_RIGHT`). (It is, near enough, the Making page's old axis, 489/1920.)
+ *
+ * That morning, to see how it looks: a third of the
  * page's width in from either side. Text set on the left begins at a third of
  * the width (`TEXT_LEFT`); text set on the right ends a third of the width in
  * from the right edge (`TEXT_RIGHT`, for `right:`, with the text aligned to
@@ -14,8 +20,8 @@
  *
  * On a phone a side text stands 8vw in, as on the Making page's phone.
  */
-export const TEXT_LEFT = "33.333vw"
-export const TEXT_RIGHT = "33.333vw"
+export const TEXT_LEFT = "25vw"
+export const TEXT_RIGHT = "25vw"
 export const TEXT_LEFT_PHONE = "8vw"
 export const TEXT_RIGHT_PHONE = "8vw"
 

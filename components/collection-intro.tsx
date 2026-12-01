@@ -62,20 +62,30 @@ export function CollectionIntro({
  * the Mind page, which opens straight on the paragraph. It is kept at the
  * head of the page's description for search and sharing (`app/mind/page.tsx`).
  */
-export const MIND_LINE = "Objects that invite curiosity."
+// "Objects that invite curiosity." until 2026-12-01: "Forms", a suggestion
+// the author passed on and left to Claude, who kept it for Mind (a sculptural,
+// open word, and Space's line already begins with "Objects").
+export const MIND_LINE = "Forms that invite curiosity."
+
+/**
+ * Body's and Space's statements, as Mind's (2026-12-01, the author's asking):
+ * they stand on the homepage under "For Body" and "For Space"
+ * (`categories-section.tsx`, `space-lamp.tsx`) and no longer head their
+ * pages; each still leads its page's description for search and sharing.
+ */
+export const BODY_LINE = "Jewellery worn with intention."
+export const SPACE_LINE = "Objects that shape atmosphere."
 
 export const MIND_INTRO = [
   ["Not every object needs to solve a problem.", "Some exist to slow us down.", "To ask questions.", "To reward attention."],
 ]
 
 export const BODY_INTRO = [
-  ["Jewellery worn with intention."],
   ["Designed not just as accessories,", "but as companions."],
   ["They become part of the person who wears them."],
 ]
 
 export const SPACE_INTRO = [
-  ["Objects that shape atmosphere."],
   ["Exploring the relationship between function and sculpture,", "these works become quiet presences", "within everyday spaces."],
 ]
 
